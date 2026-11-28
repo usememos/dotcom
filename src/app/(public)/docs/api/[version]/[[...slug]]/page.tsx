@@ -91,9 +91,10 @@ export async function generateMetadata(props: { params: Promise<RouteParams> }):
     type: "article",
   });
 
-  // Keep only the "latest" API reference indexable. Older version snapshots are
-  // near-duplicates that dilute crawl budget and split ranking authority, so we
-  // noindex them while still letting crawlers follow their links.
+  // Keep only the "latest" API reference (the newest release) indexable. Older
+  // and unreleased snapshots are near-duplicates that dilute crawl budget and
+  // split ranking authority, so we noindex them while still letting crawlers
+  // follow their links.
   if (params.version !== latestApiDocsVersion) {
     return {
       ...metadata,

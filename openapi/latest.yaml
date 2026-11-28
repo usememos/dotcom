@@ -4,8 +4,8 @@
 openapi: 3.0.3
 info:
     title: "Memos API"
-    version: "main"
-    x-memos-source-version: "main"
+    version: "26.11.3"
+    x-memos-source-version: "26.11.3"
 paths:
     /api/ai/providerTypes:
         get:
@@ -6115,9 +6115,5 @@ tags:
          tokens, and memo export files.
 
 servers:
-  - url: '{instanceUrl}'
-    description: Your Memos instance
-    variables:
-      instanceUrl:
-        default: https://your-memos-instance.com
-        description: Enter the full URL of an instance running the Latest API
+  - url: https://demo.usememos.com
+    description: Demo Server

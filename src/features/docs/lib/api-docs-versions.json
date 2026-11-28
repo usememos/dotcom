@@ -1,25 +1,29 @@
 [
   {
     "slug": "latest",
-    "label": "Latest",
-    "sourceRef": "main",
-    "snapshotVersion": "main",
+    "label": "26.11.3",
+    "sourceRef": "refs/tags/26.11.3",
+    "snapshotVersion": "26.11.3",
+    "releasedAt": "2026-11-28",
+    "seriesSlug": "26-11",
     "apiBasePath": "/api",
     "isLatest": true
   },
   {
-    "slug": "26-11",
-    "label": "26.11.x",
-    "sourceRef": "refs/tags/26.11.3",
-    "snapshotVersion": "26.11.3",
+    "slug": "26-10",
+    "label": "26.10.0",
+    "sourceRef": "refs/tags/26.10.0",
+    "snapshotVersion": "26.10.0",
+    "releasedAt": "2026-10-31",
     "apiBasePath": "/api"
   },
   {
-    "slug": "26-10",
-    "label": "26.10.x",
-    "sourceRef": "refs/tags/26.10.0",
-    "snapshotVersion": "26.10.0",
-    "apiBasePath": "/api"
+    "slug": "next",
+    "label": "Unreleased",
+    "sourceRef": "main",
+    "snapshotVersion": "main",
+    "apiBasePath": "/api",
+    "unreleased": true
   },
   {
     "slug": "0-31",

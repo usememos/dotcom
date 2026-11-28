@@ -13,9 +13,10 @@ Memos applies database migrations automatically on startup, so an upgrade is: ba
 
 ## API reference support window
 
-The online API reference publishes the current `main` schema and the two newest
-minor release series. When a new minor series is added, the oldest rendered
-reference is retired. Historical OpenAPI YAML snapshots remain in the website
+The online API reference publishes the newest release, the last release of the
+previous month, and the unreleased `main` schema. Each reference is a snapshot
+of one exact release. When a new month's first release is added, the oldest
+rendered reference is retired. Historical OpenAPI YAML snapshots remain in the website
 repository for reproducibility, but they are not maintained as supported online
 documentation.
 

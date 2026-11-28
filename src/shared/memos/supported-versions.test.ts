@@ -47,8 +47,8 @@ describe("supported-versions", () => {
     expect(generatedVersionDirectories.sort()).toEqual(meta.pages.toSorted());
   });
 
-  it("LATEST_SUPPORTED_VERSION is the newest concrete documentation snapshot", () => {
-    const newestVersion = publishedVersions.find((version) => !version.isLatest);
+  it("LATEST_SUPPORTED_VERSION is the release documented by the latest reference", () => {
+    const newestVersion = publishedVersions.find((version) => version.isLatest);
     expect(newestVersion).toBeDefined();
     expect(LATEST_SUPPORTED_VERSION).toBe(newestVersion?.snapshotVersion);
   });

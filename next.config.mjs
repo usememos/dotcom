@@ -28,6 +28,20 @@ const API_DOCS_LEGACY_REDIRECTS = API_DOCS_VERSIONS.flatMap((version) =>
     },
   ]),
 );
+// The newest release is served at /docs/api/latest. Its monthly slug becomes a
+// real page once a newer month ships, so until then the redirect is temporary.
+const API_DOCS_SERIES_REDIRECTS = API_DOCS_VERSIONS.filter((version) => version.seriesSlug).flatMap((version) => [
+  {
+    source: `/docs/api/${version.seriesSlug}`,
+    destination: `/docs/api/${version.slug}`,
+    permanent: false,
+  },
+  {
+    source: `/docs/api/${version.seriesSlug}/:rest*`,
+    destination: `/docs/api/${version.slug}/:rest*`,
+    permanent: false,
+  },
+]);
 const API_DOCS_RETIRED_VERSION_PATTERN = API_DOCS_RETIRED_VERSIONS.flatMap((version) => [
   version.slug,
   ...(version.legacySlugs ?? []),
@@ -210,8 +224,9 @@ const config = {
         permanent: true,
       },
       {
-        // Bare /docs/api normalizes to the "latest" version. Doing it here (routing
-        // layer) instead of via redirect() inside the docs page avoids loading the
+        // Bare /docs/api normalizes to the "latest" version (the newest release).
+        // Doing it here (routing layer) instead of via redirect() inside the docs
+        // page avoids loading the
         // heavy fumadocs-openapi route module just to emit the 307 — that in-page
         // redirect was ~408ms CPU/hit (~2M CPU-ms/7d on Workers). Other version-less
         // /docs/api/* URLs are normalized by the version-aware redirect below —
@@ -319,6 +334,9 @@ const config = {
       // Historical API docs originally exposed the exact source patch in their
       // URLs even though each reference covers the full minor release series.
       ...API_DOCS_LEGACY_REDIRECTS,
+      // Must precede the version-less fallback, which would otherwise treat the
+      // monthly slug as an operation path under the latest version.
+      ...API_DOCS_SERIES_REDIRECTS,
       // API service-index paths (e.g. /docs/api/latest/memoservice) have no
       // index.mdx — only per-operation leaves are pages — so a direct hit is an
       // expensive on-demand 404 (~300-440ms CPU, uncached). Send the service

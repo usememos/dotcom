@@ -28,4 +28,24 @@ describe("API documentation redirects", () => {
       expect(redirects.indexOf(rule)).toBeLessThan(versionlessRuleIndex);
     }
   });
+
+  it("temporarily routes the newest release's monthly slug to the latest reference", async () => {
+    const redirects = (await nextConfig.redirects?.()) ?? [];
+    const newest = apiDocsVersionManifest.find((version) => version.isLatest);
+    const versionlessRuleIndex = redirects.findIndex((rule) => rule.source.startsWith("/docs/api/:segment"));
+    const seriesRules = redirects.filter((rule) => rule.source.startsWith(`/docs/api/${newest?.seriesSlug}`));
+
+    expect(newest?.seriesSlug).toBeDefined();
+    expect(apiDocsVersionManifest.some((version) => version.slug === newest?.seriesSlug)).toBe(false);
+    expect(seriesRules.map((rule) => [rule.source, rule.destination])).toEqual([
+      [`/docs/api/${newest?.seriesSlug}`, "/docs/api/latest"],
+      [`/docs/api/${newest?.seriesSlug}/:rest*`, "/docs/api/latest/:rest*"],
+    ]);
+
+    for (const rule of seriesRules) {
+      // The monthly slug becomes a real page once a newer month ships.
+      expect(rule.permanent).toBe(false);
+      expect(redirects.indexOf(rule)).toBeLessThan(versionlessRuleIndex);
+    }
+  });
 });

@@ -17,7 +17,7 @@ const INSTANCE_SERVER = `servers:
     variables:
       instanceUrl:
         default: https://your-memos-instance.com
-        description: Enter the full URL of an instance running the Latest API
+        description: Enter the full URL of an instance running an unreleased build from main
 `;
 
 const SERVICE_ENTRY_PAGES = {
@@ -65,13 +65,13 @@ function ensureDirectory(dir) {
 }
 
 /**
- * Replaces the placeholder metadata emitted by protoc-gen-openapi with metadata
- * for the documented compatibility series while retaining the exact source tag.
+ * Replaces the placeholder metadata emitted by protoc-gen-openapi with the
+ * exact release (or `main`) the snapshot was taken from. Calendar versions make
+ * no compatibility promise within a month, so no series wildcard is used.
  */
 function enrichOpenAPISpec(text, version) {
   const infoBlock = /^info:\n {4}title:.*\n {4}version:.*\n/m;
-  const documentVersion = version.isLatest ? version.snapshotVersion : version.label;
-  const replacement = `info:\n    title: "Memos API"\n    version: ${JSON.stringify(documentVersion)}\n    x-memos-source-version: ${JSON.stringify(version.snapshotVersion)}\n`;
+  const replacement = `info:\n    title: "Memos API"\n    version: ${JSON.stringify(version.snapshotVersion)}\n    x-memos-source-version: ${JSON.stringify(version.snapshotVersion)}\n`;
   const enriched = text.replace(infoBlock, replacement);
 
   if (enriched === text) {
@@ -80,7 +80,7 @@ function enrichOpenAPISpec(text, version) {
 
   // Normalize product prose without changing MemoView API identifiers or
   // historical snapshots. API pages also render these schema descriptions.
-  return version.isLatest
+  return version.isLatest || version.unreleased
     ? enriched.replace(/\b(?:saved )?memo views?\b/gi, (term) => (term.toLowerCase().endsWith("s") ? "Views" : "View"))
     : enriched;
 }
@@ -100,7 +100,7 @@ async function downloadOpenAPISpec(version) {
       throw new Error(`HTTP ${res.status} ${res.statusText}`);
     }
     const text = enrichOpenAPISpec(await res.text(), version);
-    fs.writeFileSync(localPath, `${text}\n${version.isLatest ? INSTANCE_SERVER : DEMO_SERVER}`);
+    fs.writeFileSync(localPath, `${text}\n${version.unreleased ? INSTANCE_SERVER : DEMO_SERVER}`);
     console.log(`Saved OpenAPI spec to ${localPath}`);
   } catch (error) {
     // A transient network failure (e.g. raw.githubusercontent.com unreachable
@@ -214,7 +214,7 @@ function getServiceEntryPage(dir, pages) {
 
 /**
  * Generates the version overview page
- * @param {{ slug: string, label: string, sourceRef: string, apiBasePath: string, isLatest?: boolean }} version - API docs version
+ * @param {{ slug: string, label: string, sourceRef: string, apiBasePath: string, unreleased?: boolean }} version - API docs version
  * @param {string[]} serviceDirs - List of service directory names
  */
 function generateVersionIndex(version, serviceDirs) {
@@ -233,9 +233,9 @@ function generateVersionIndex(version, serviceDirs) {
     })
     .join("\n");
 
-  const versionNote = version.isLatest
-    ? "This reference tracks the latest API schema from the `main` branch."
-    : `This reference applies to Memos \`${version.label}\`. It is generated from the OpenAPI schema in \`${version.sourceRef.replace(/^refs\/tags\//, "")}\`.`;
+  const versionNote = version.unreleased
+    ? "This reference tracks the unreleased API schema on the `main` branch. It can change before the next release and may not match any published version of Memos."
+    : `This reference documents the API of Memos \`${version.snapshotVersion}\`, generated from the OpenAPI schema at the \`${version.sourceRef.replace(/^refs\/tags\//, "")}\` tag. The API can change in any release, including patch releases, so check the [changelog](/changelog) if your instance runs a different version.`;
 
   const content = `---
 title: API Reference
@@ -349,7 +349,7 @@ function generateRootMeta() {
 
 /**
  * Generates docs for a single API version
- * @param {{ slug: string, label: string, sourceRef: string, snapshotVersion: string, isLatest?: boolean }} version - API docs version
+ * @param {{ slug: string, label: string, sourceRef: string, snapshotVersion: string, unreleased?: boolean }} version - API docs version
  */
 async function generateVersion(version) {
   const localSpecPath = getLocalSpecPath(version);

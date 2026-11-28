@@ -63,13 +63,19 @@ client-safe Memos protocol and connection data helpers live in `src/shared/memos
   snapshots and generated API MDX are committed. A failed download can fall back
   to an existing local snapshot, so check the refresh log before claiming it is
   current. Ordinary builds use committed schemas and do not download new ones.
-- The published API window is Latest (`main`) plus the two newest minor series
-  (currently 26.11 and 26.10). Retired YAML snapshots remain committed; their pages
-  redirect to the upgrade guide. Keep `src/shared/memos/supported-versions.ts`
+- The published API window is the newest release at `/docs/api/latest`
+  (currently 26.11.3), the previous month's last release at its monthly slug
+  (currently 26.10.0 at `26-10`), and unreleased `main` at `/docs/api/next`.
+  Labels are exact release tags because the API can change in a patch release.
+  While a release is the newest, its monthly slug (`seriesSlug`) temporarily
+  redirects to `latest`. When a new month ships: point `latest` at the new tag,
+  add the superseded release under its monthly slug, and archive the oldest.
+  Retired YAML snapshots remain committed; their pages redirect to the upgrade
+  guide. Keep `src/shared/memos/supported-versions.ts`
   aligned with the manifest. The minimum instance version supported by the
   account app is a separate compatibility setting.
-- Search and the sitemap include only Latest API pages. Versioned API pages are
-  noindex. `src/features/ai-discovery/` exports prose docs, blog, and changelog
+- Search and the sitemap include only the `latest` API pages. Older and
+  unreleased API pages are noindex. `src/features/ai-discovery/` exports prose docs, blog, and changelog
   content; generated API references are excluded from the Markdown exports.
 - Docs child layouts own either the prose tree or one API version's tree, so a
   page does not serialize every version's navigation.
