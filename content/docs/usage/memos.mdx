@@ -50,7 +50,7 @@ Calendar and Map also support signed-out visitors when public access is enabled;
 
 ### Feed
 
-The timeline display menu offers one, two, three, or automatic columns. **Full width** lets memos use the available timeline width. Automatic columns always use the full width.
+The timeline display menu offers one, two, three, or automatic columns. **Full width** lets memos use the available timeline width. Automatic columns always use the full width. From 26.12.0-rc.1, Full width also sets the width of a memo's own page and has a switch under **Settings › Preferences**.
 
 A single column shows full memos by default. **Compact mode** collapses longer entries in every memo list on this device. Grid layouts already collapse longer entries. Compact mode and link previews are both under **Settings › Preferences › This device**.
 
@@ -83,6 +83,22 @@ To add a location to a memo:
 Writing a place name or attaching a photo with location metadata does not by itself place the memo on Map. Anyone who can read the memo can see its saved location, so check visibility before sharing.
 
 If no markers appear, check for saved locations and active filters; use **Clear filters** when offered. A newly saved memo may fall outside the current filters. If the map background fails to load, use **Retry**; your memo results remain available.
+
+## Offline mode
+
+From 26.12.0-rc.1, the web app keeps working when it cannot reach the server. Offline mode needs a secure origin: on plain HTTP the **Offline reading** switch is shown disabled with the reason, and the app behaves as before.
+
+- **Reading** - The app starts with no connection and shows the views you opened before as they were, with the time they are from. A view you never opened says “Not available offline”. Attachment images you already saw are kept too, up to 5 MB each.
+- **Writing** - A new memo or comment, with its files, is saved on the device first and appears in the timeline at once. Memos are sent in the order written when the server answers again.
+- **Refused memos** - A memo the server refuses is set aside with its reason and does not hold up the ones behind it. Edit it, try again, or discard it.
+- **Drafts** - An unfinished edit of a saved memo is kept as a draft. If the memo changed elsewhere in the meantime, you choose which to keep.
+- **Status** - The sidebar and the phone header say **Offline**, **Saved on this device**, or **Couldn't sync**.
+
+While offline, the memo menu pauses Edit, Pin, Archive, and Delete, and search needs the server. The server stays the only source of truth; the device holds a copy of what you opened, not your whole library.
+
+Turn off **Offline reading** under **Settings › Preferences** to stop keeping the copy in that browser; turning it off deletes it. Signing out also removes the copy, and warns first if memos have not synced.
+
+When Memos was updated on the server, a status row says so and reloads the app when pressed. The page never reloads by itself.
 
 ## Memo detail
 

@@ -24,9 +24,26 @@ curl -H "Authorization: Bearer memos_pat_..." \
 
 Memos 0.30 and 0.31 use `/api/v1` instead. Select the [API reference for your instance version](/docs/api) before using an endpoint in an integration.
 
-When moving a client from 0.31 to a calendar release, follow the [26.10 migration checklist](#2610-client-migration) and the [26.11 changes](#2611-client-migration). The Latest API reference tracks `main` and may include later changes.
+When moving a client from 0.31 to a calendar release, follow the [26.10 migration checklist](#2610-client-migration), the [26.11 changes](#2611-client-migration), and the [26.12 changes](#2612-client-migration) if you test the release candidate. The Latest API reference tracks `main` and may include later changes.
 
 For browser-based integrations, bearer-token requests may be sent cross-origin. Cookie authentication remains same-origin; do not build third-party API clients around a user's browser session cookie.
+
+## 26.12 client migration
+
+26.12.0-rc.1 is a release candidate. Its API is the [Unreleased reference](/docs/api/next), which uses the [26.12.0-rc.1 OpenAPI specification](https://github.com/usememos/memos/blob/26.12.0-rc.1/proto/gen/openapi.yaml).
+
+| Area | Change in 26.12.0-rc.1 |
+| --- | --- |
+| Endpoint paths | An AI provider endpoint without a path takes the path of its type's default endpoint, when saved and when a stored setting is used: `/v1` for `OPENAI` and `OLLAMA`, `/api/v1` for `OPENROUTER`, `/v1beta` for `GEMINI`. `ANTHROPIC` and `ANTHROPIC_COMPATIBLE` endpoints drop a trailing `/v1`. |
+| OpenAI at the root | An `OPENAI` provider whose server answers at the root of its address is called under `/v1`. Change its type to `OPENAI_COMPATIBLE`, whose endpoint is used as written. |
+| Query and fragment | `UpdateInstanceSetting` refuses an AI provider endpoint with a query or fragment. |
+| Embedding capability | The `AI` setting gains `embedding`, with `provider_id` and `model`. Because `UpdateInstanceSetting` replaces the setting whole, a client that omits `embedding` turns AI search off and deletes the stored index. |
+
+New operations:
+
+- [Semantic Search Memos](/docs/api/next/memoservice/SemanticSearchMemos) (`GET /api/memos:semanticSearch`) lists the memos closest in meaning to `query`, closest first, among the memos the caller can read. It takes the same `page_size`, `page_token`, `filter`, and `state` as `ListMemos`, and `query` is 1 to 1024 characters. It requires sign-in and allows 120 searches per user per hour; a repeated query, such as the next page, does not count. It fails with `FAILED_PRECONDITION` when the instance has no embedding model and `RESOURCE_EXHAUSTED` at the hourly limit. Use `ListMemos` with a `content.contains` filter to match words.
+- [Get Embedding Index Status](/docs/api/next/aiservice/GetEmbeddingIndexStatus) (`GET /api/ai/embeddingIndexStatus`) reports `memo_count`, `indexed_count`, and the reason and time of the indexer's last provider failure. Administrators only.
+- `InstanceProfile.ai_features.semantic_search` (`aiFeatures.semanticSearch` in JSON) tells clients whether to offer the search.
 
 ## 26.11 client migration
 

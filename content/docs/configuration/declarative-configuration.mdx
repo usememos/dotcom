@@ -392,6 +392,19 @@ Leave `endpoint` empty to use the type's default. A custom endpoint must be an `
 
 `transcription` turns on speech to text, and `textGeneration` turns on tag suggestions. Each needs a `providerId` that names a provider in the same setting and a `model`. Omit a capability to turn it off. A capability cannot use a provider type that does not serve it.
 
+From 26.12.0-rc.1, an `embedding` capability turns on [AI search](/docs/admin/instance-settings#ai-search). Like the others, it needs a `providerId` and a `model`:
+
+```json
+"embedding": {
+  "providerId": "openai-main",
+  "model": "text-embedding-3-small"
+}
+```
+
+`OPENAI`, `GEMINI`, `OPENROUTER`, `OLLAMA`, and `OPENAI_COMPATIBLE` providers serve embeddings. Setting `embedding` indexes every memo in the background and sends memo text to that provider. Omitting it turns AI search off and deletes the stored index.
+
+Also from 26.12.0-rc.1, an `endpoint` without a path takes the path of its type's default endpoint: `/v1` for `OPENAI` and `OLLAMA`, `/api/v1` for `OPENROUTER`, and `/v1beta` for `GEMINI`. An `OPENAI` provider whose server answers at the root of its address is called under `/v1`; change its type to `OPENAI_COMPATIBLE`, whose endpoint is used as written. `ANTHROPIC` and `ANTHROPIC_COMPATIBLE` endpoints drop a trailing `/v1`. A file whose `endpoint` has a query or fragment is rejected.
+
 Before upgrading a file written for 26.11.2 or earlier, add a `model` to `transcription` and change any `OPENAI` provider that points at another service to that service's type or to `OPENAI_COMPATIBLE`. Provider calls no longer read `OPENAI_*` environment variables from the server; reference the key with `${env:...}` in `apiKey` as shown above.
 
 ## Bootstrap users

@@ -1,4 +1,4 @@
 {
   "title": "AI Service",
-  "pages": ["ListAIProviderModels", "ListAIProviderTypes", "SuggestTags", "Transcribe"]
+  "pages": ["GetEmbeddingIndexStatus", "ListAIProviderModels", "ListAIProviderTypes", "SuggestTags", "Transcribe"]
 }

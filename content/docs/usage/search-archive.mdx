@@ -27,6 +27,17 @@ Press **Enter** to search. In Expression mode, **Shift+Enter** adds a new line. 
 
 Searching from Calendar, Map, or Attachments opens the matching memo list in Home within the same Space context.
 
+## AI search
+
+From 26.12.0-rc.1, Quick Find can also find memos by meaning. When an administrator has turned on [AI search](/docs/admin/instance-settings#ai-search), a row reading **Find memos about “…”** appears under what you type. Choose it with the down arrow and **Enter**, or click it. The results replace the feed, closest in meaning first: “dentist” finds the memo about a root canal, even though it never says the word.
+
+- **Enter** alone still runs the word search. A word search with no matches offers the AI search.
+- AI search returns only memos you can read.
+- Each user can run 120 AI searches an hour. Opening the next page of a search you already ran does not count.
+- While the first indexing pass runs, results can be incomplete.
+
+Your query is sent to the provider the administrator chose. Use the word search for anything you would not send there.
+
 Home and Explore filters follow the selected Space. [Views](/docs/usage/views) reuse CEL expressions, including `has_location`, `space == null` for Unassigned memos, and `visibility == "SPACE"` for members-only memos.
 
 ## Archive

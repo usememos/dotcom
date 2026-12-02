@@ -15,6 +15,7 @@
     "ListMemoRelations",
     "ListMemoShares",
     "ListMemos",
+    "SemanticSearchMemos",
     "SetMemoAttachments",
     "SetMemoRelations",
     "UpdateMemo",

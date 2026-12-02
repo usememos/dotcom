@@ -23,6 +23,31 @@ documentation.
 If your instance falls outside this window, upgrade it before developing or
 debugging an integration against the current API reference.
 
+## Upgrading to 26.12
+
+**26.12.0-rc.1 is a release candidate.** Back up before upgrading and pin `neosmemo/memos:26.12.0-rc.1` to test it. It does not update the `26.12` or `stable` container tags. Read the [release changelog](/changelog/26-12-0-rc-1).
+
+Installations on 26.10.0 or any 26.11 release can upgrade directly. Older installations must follow the [required upgrade path](#required-upgrade-path) first.
+
+### Database migration
+
+26.12 adds the `memo_embedding` table on SQLite, MySQL, and PostgreSQL. The migration runs on first start. Back up the database before upgrading; downgrading after the migration is not supported.
+
+### Offline mode and HTTPS
+
+[Offline mode](/docs/usage/memos#offline-mode) needs a secure origin. On plain HTTP the **Offline reading** switch is shown disabled with the reason, and the app behaves as before.
+
+### AI provider endpoints
+
+Review each provider under **Settings → AI** after upgrading.
+
+- An endpoint without a path is called under its type's default path: `/v1` for `OPENAI` and `OLLAMA`, `/api/v1` for `OPENROUTER`, and `/v1beta` for `GEMINI`. This also applies to a stored setting, so an Ollama provider saved as `http://host:11434` lists its models again without being saved.
+- An `OPENAI` provider whose server answers at the root of its address is called under `/v1` from this release. Change its type to `OPENAI_COMPATIBLE`, whose endpoint is used as written.
+- `ANTHROPIC` and `ANTHROPIC_COMPATIBLE` endpoints drop a trailing `/v1`.
+- An endpoint with a query or fragment is refused by `UpdateInstanceSetting`, and [configuration files](/docs/configuration/declarative-configuration#ai-providers) that set one are rejected. Remove the query or fragment before upgrading.
+
+AI search is off after upgrading. To turn it on, see [AI search](/docs/admin/instance-settings#ai-search). API clients follow the [26.12 client migration](/docs/integrations/api-access#2612-client-migration).
+
 ## Upgrading to 26.11
 
 **26.11.3 is the current stable release.** Pin `neosmemo/memos:26.11.3`, or use the month tag `26.11` or `stable`. Read the [26.11.3 changelog](/changelog/26-11-3).
@@ -201,7 +226,7 @@ See the [Binary guide](/docs/deploy/binary) for service setup.
 
 `neosmemo/memos:stable` tracks the latest stable release, which is convenient but upgrades implicitly on every pull. For production, pin a specific version tag (for example `neosmemo/memos:26.11.3`) and upgrade deliberately.
 
-From 26.10 onward, release tags use calendar versions in the form `YY.MM.N` without a `v` prefix: `26.10.0` is the first release of a month and `26.10.1` is a patch. Stable releases publish the exact-version tag, the monthly-series tag (`26.10`), and `stable`. Release candidates add `-rc.K` and publish only their exact tag, such as `26.10.0-rc.2`.
+From 26.10 onward, release tags use calendar versions in the form `YY.MM.N` without a `v` prefix: `26.10.0` is the first release of a month and `26.10.1` is a patch. Stable releases publish the exact-version tag, the monthly-series tag (`26.10`), and `stable`. Release candidates add `-rc.K` and publish only their exact tag, such as `26.12.0-rc.1`.
 
 ## Verify after upgrading
 

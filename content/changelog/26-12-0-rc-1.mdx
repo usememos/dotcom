@@ -1,0 +1,62 @@
+---
+title: Release 26.12.0-rc.1
+description: Read and write memos offline, and find them by meaning with AI search. Includes a database migration and changes to how AI provider endpoints are resolved.
+image_description: Offline mode and AI search that finds memos by meaning.
+date: "2026-12-02"
+breaking: true
+---
+
+> The first 26.12 release candidate adds offline mode and AI search, which finds memos by meaning. AI provider setup, the editor on Android, link previews, and translations also improve. If you run AI providers, read the upgrade notes before you upgrade.
+
+This is a release candidate. Install it with the exact container tag `neosmemo/memos:26.12.0-rc.1`; it does not update the `26.12` or `stable` tags. Report regressions in [GitHub issues](https://github.com/usememos/memos/issues).
+
+## New features
+
+### Offline mode
+
+- **Open without a connection** - The app starts with no connection and shows the views you opened before as they were, with the time they are from. A view you never opened says “Not available offline”.
+- **Write first, sync later** - A new memo or comment, with its files, is saved on the device first and appears in the timeline at once. It is sent in the order written when the server answers again.
+- **Refused memos** - A memo the server refuses is set aside with its reason. You can edit it, try again, or discard it.
+- **Drafts** - An unfinished edit of a saved memo is kept as a draft. If the memo changed elsewhere, you choose which to keep.
+- **Status** - The sidebar and the phone header say Offline, Saved on this device, or Couldn’t sync.
+- **Per-browser switch** - Turn off **Offline reading** in Preferences for a browser. Turning it off deletes the copy on that device.
+
+### AI search
+
+- **Find by meaning** - With an embedding model configured, Quick Find offers “Find memos about “…”” under what you type and lists the memos closest in meaning, closest first. “dentist” finds the memo about a root canal.
+- **Word search stays the default** - Enter alone still runs the word search. A word search with no matches offers the AI search.
+- **Setup** - **Settings → AI → AI search** chooses the provider and model, shows indexing progress, and has a **Try it** dialog. It is off by default. Turning it on sends memo text to the chosen provider and indexes every memo in the background.
+
+### Installed app
+
+- **Android** - The launcher icon fills its shape, and the light theme colour matches the app’s background.
+- **Server updates** - When Memos was updated on the server, a status row says so and reloads when pressed. The page never reloads by itself.
+
+## Upgrade notes
+
+### Database
+
+This release adds the `memo_embedding` table on SQLite, MySQL, and PostgreSQL. The migration runs on first start. Back up before upgrading.
+
+### Offline mode and HTTPS
+
+Offline mode needs a secure origin. On plain HTTP the **Offline reading** switch is shown disabled with the reason, and the app behaves as before.
+
+### AI provider endpoints
+
+- **Default paths** - An endpoint without a path is called under its type’s default path: `/v1` for `OPENAI` and `OLLAMA`, `/api/v1` for `OPENROUTER`, and `/v1beta` for `GEMINI`.
+- **OpenAI at the root** - An `OPENAI` provider whose server answers at the root of its address is called under `/v1` from this release. Change its type to `OPENAI_COMPATIBLE`, whose endpoint is used as written.
+- **Anthropic** - `ANTHROPIC` and `ANTHROPIC_COMPATIBLE` endpoints drop a trailing `/v1`.
+- **Query and fragment** - `UpdateInstanceSetting` refuses an AI provider endpoint with a query or fragment, and [configuration files](/docs/configuration/declarative-configuration#ai-providers) that set one are rejected.
+
+## Fixes and improvements
+
+- **Editor** - On Android keyboards that compose every word, the caret follows the keyboard when a composition ends and stays where a tap put it.
+- **Memo view** - **Full width** also sets the width of a memo’s own page, and has a switch in Preferences.
+- **Link previews** - A page whose first image URL is too long shows its next image instead of none.
+- **Settings** - **Send test email** is available as soon as the SMTP fields are filled, and says so when the administrator’s account has no email address. In **Settings → Tags**, the Enter that commits an IME composition no longer adds the rule early.
+- **Languages** - The user dialog title, the Quick Find search label, and the language picker’s search read in each language’s own word order. Indonesian translates its remaining English strings.
+- **AI providers** - A provider address without a path, such as `http://host:11434` for Ollama, takes the path of its type’s API, so its models list again. The provider form shows where requests go for any typed endpoint.
+- **API and MCP** - `MemoService.SemanticSearchMemos` lists the memos closest in meaning to a query, with the same paging, `filter`, and `state` as `ListMemos`, limited per user per hour. `AIService.GetEmbeddingIndexStatus` reports indexing progress to administrators, the `AI` setting gains an `embedding` capability, and `InstanceProfile.ai_features.semantic_search` tells clients whether the search is on. The MCP server adds `memo_semantic_search_memos`.
+
+[Release on GitHub](https://github.com/usememos/memos/releases/tag/26.12.0-rc.1) · [Full changelog since 26.11.3](https://github.com/usememos/memos/compare/26.11.3...26.12.0-rc.1)

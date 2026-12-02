@@ -45,6 +45,19 @@ From 26.11.3, **Settings → AI** names each provider by the service it connects
 
 Each provider shows its status and lists its models in a searchable field. An endpoint must answer without redirecting, and its address is resolved on the Memos server. If Memos runs in a container, use `host.docker.internal` or the service name instead of `localhost`.
 
+From 26.12.0-rc.1, an endpoint without a path takes the path of its type's API: `/v1` for OpenAI and Ollama, `/api/v1` for OpenRouter, and `/v1beta` for Gemini. `http://host:11434` reaches Ollama at `http://host:11434/v1`. The provider form shows where requests go. An OpenAI-compatible or Anthropic-compatible endpoint is used as written.
+
+### AI search
+
+From 26.12.0-rc.1, **Settings → AI → AI search** lets people [find memos by meaning](/docs/usage/search-archive#ai-search) in Quick Find. It is off by default.
+
+1. Choose a provider and an embedding model. OpenAI, Gemini, OpenRouter, Ollama, and OpenAI-compatible providers serve embeddings.
+2. Read the privacy note and confirm. Turning AI search on sends memo text to the chosen provider and indexes every memo in the background, including comments, archived memos, and memos in Spaces. Up to 2,000 characters of each memo are sent.
+3. Watch the indexing progress. Results are incomplete until the first pass finishes.
+4. Use **Try it** to run a search with the saved settings.
+
+Search results follow the same visibility rules as the rest of Memos; the index cannot widen what a person sees. Turning AI search off deletes the stored index. Changing the model indexes every memo again. The index is not part of [memo exports](/docs/usage/export-import) and is rebuilt from the memos themselves.
+
 The AI setting is readable by administrators only. Other signed-in users see only which AI features are on. Use [declarative configuration](/docs/configuration/declarative-configuration#ai-providers) when infrastructure should own this setting.
 
 ## Sensitive settings
