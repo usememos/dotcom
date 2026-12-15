@@ -29,6 +29,7 @@ const THEME: Theme = {
     },
     font: "inherit",
     mono: "var(--font-mono)",
+    sourceFont: "var(--font-mono)",
     radius: 8,
   },
 };
@@ -36,8 +37,8 @@ const THEME: Theme = {
 const MARKDOWN = { breaks: true, setext: false } as const;
 
 const EXTENSIONS = [
-  tags(),
-  mentions(),
+  tags({ class: "rounded-sm bg-[var(--ed-wash)]" }),
+  mentions({ class: "text-[var(--ed-accent)]" }),
   suggestion({
     name: "tags",
     trigger: ["#", "＃"],
@@ -84,7 +85,7 @@ export default function EditorPlaygroundLive({ value, mode, editable, onChange, 
       theme={THEME}
       attributes={ATTRIBUTES}
       slashHint
-      placeholder="Write something, or type / for commands…"
+      placeholder={mode === "source" ? "Write Markdown…" : "Write something, or type / for commands…"}
       className="min-h-full px-5 py-5 sm:px-7 sm:py-6"
     />
   );

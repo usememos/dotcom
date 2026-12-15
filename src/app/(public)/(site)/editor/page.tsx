@@ -6,6 +6,7 @@ import { CodeFrame, PreservedSourceFigure, ShortcutLedger, SizeComparison } from
 import styles from "@/features/marketing/components/editor-showcase.module.css";
 import {
   EDITOR_ARCHITECTURE_DOC_URL,
+  EDITOR_COMPARISON_MEASURED_ON,
   EDITOR_GITHUB_URL,
   EDITOR_LICENSE_URL,
   EDITOR_NPM_URL,
@@ -39,7 +40,7 @@ const plexMono = IBM_Plex_Mono({
 
 const PAGE_TITLE = "Memos Editor - A Block Editor for Markdown";
 const PAGE_DESCRIPTION =
-  "Try the open-source block editor inside Memos, for React or any web app. Slash menu, toolbar and shortcuts on top; CommonMark and GFM, saved byte for byte.";
+  "Try the open-source Markdown editor inside Memos. Edit blocks or highlighted source, resize images, and see the Markdown your app would save.";
 const OG_IMAGE_URL = `${BASE_URL}/og/editor/image.png`;
 
 const baseMetadata = buildMarketingMetadata({ title: PAGE_TITLE, description: PAGE_DESCRIPTION, path: "/editor" });
@@ -89,18 +90,16 @@ const HERO_LINKS = [
 
 const PRINCIPLES = [
   {
-    title: "Markdown is the stored format",
-    description: "Loading parses Markdown into blocks, and saving writes the blocks back. There is no second document format to store.",
+    title: "One document, two ways to edit",
+    description: "Switch between blocks and Markdown source without losing your undo history. Your app stores a Markdown string.",
   },
   {
-    title: "Every block has a Markdown form",
-    description:
-      "No columns or colored text. Callouts are GitHub alerts, and collapsible sections are <details>, so anything that renders Markdown can show it.",
+    title: "Familiar syntax",
+    description: "A callout saves as a GitHub alert. A collapsible section saves as a <details> element with its title in <summary>.",
   },
   {
-    title: "Nothing is lost on save",
-    description:
-      "Markdown the block model cannot hold stays as source. It is edited as text and saved verbatim, never flattened or dropped.",
+    title: "Unsupported structures stay editable",
+    description: "If a nested quote is too complex for the block editor, you can edit its Markdown directly alongside the other blocks.",
   },
 ] as const;
 
@@ -109,50 +108,62 @@ const BLOCK_FEATURES = [
   {
     specimen: "/table",
     title: "Slash menu",
-    description: "Type / for headings, lists, to-dos, quotes, callouts, collapsible sections, code, tables, and dividers.",
+    description:
+      "Type / to insert a table, list, or code block. Headings, tables, and code blocks remain editable inside quotes and callouts.",
   },
   {
     specimen: "⌘B  ⌘I  ⌘K",
-    title: "Formatting toolbar",
+    title: "Formatting and links",
     description:
-      "Select text for bold, italic, strikethrough, code, links, quotes, code blocks, and lists. A link card opens, copies, edits, or removes a link.",
+      "Select text to open the toolbar. Paste a URL over the selection to make it a link, or use the link card to change the address.",
   },
   {
-    specimen: "> [!tip] ",
-    title: "Typing shortcuts",
+    specimen: "![alt](url)",
+    title: "Images",
     description:
-      "Markdown you already know turns into blocks and marks as you type. Backspace right after a shortcut puts the characters back.",
+      "Type or paste the URL and close the parenthesis. Select the image to edit its alt text or resize it. Place it in its own paragraph to align it.",
   },
   {
-    specimen: "Esc  ⌘C  ⌘V",
+    specimen: "Esc",
     title: "Block selection",
-    description:
-      "Escape selects whole blocks. Copy, cut, paste over, duplicate, delete, or change their type together. Tables, code blocks, and images get a handle with a block menu.",
+    description: "Press Escape to select a block. Extend the selection to copy, duplicate, delete, or change several blocks together.",
   },
   {
-    specimen: "@ad|",
+    specimen: "#work  @ada  :wave",
     title: "Autocomplete",
-    description:
-      "One popup for #tags, @people, and :emoji, with async items, sections, and keyboard navigation. Your app decides the syntax and what a pick writes.",
+    description: "Find tags, people, and emoji in both modes. Your app supplies the suggestions and decides what each choice inserts.",
   },
   {
     specimen: "Blocks ⇄ Source",
     title: "Source mode",
     description:
-      "Switch to the document as Markdown text and back. Nothing changes, undo history survives, and Enter still continues a list.",
+      "Edit highlighted Markdown directly. Formatting shortcuts wrap text in markers, Enter continues lists, and pasted HTML becomes Markdown.",
   },
 ] as const;
 
 const EXTENSION_POINTS = [
-  { title: "Math", description: "$…$ and $$ blocks through math(), rendered by a renderer you pass in, such as KaTeX." },
-  { title: "Footnotes", description: "[^1] references and definitions, collected at the end when read-only, as on GitHub." },
-  { title: "Tags and mentions", description: "#tag and @name highlighting with your own classes, click handlers, and grammar." },
-  { title: "Files", description: "Pasted and dropped files reach your upload code, with a widget to show progress in place." },
   {
-    title: "Views",
-    description: "Render a syntax or a code language your way, such as a mermaid block as a diagram, or a bare link as a preview card.",
+    title: "Math and footnotes",
+    description: "Supply a renderer for math formulas. Enable footnotes to collect definitions at the end in read-only mode.",
   },
-  { title: "Labels and icons", description: "Every UI string is overridable for localization, and every Lucide icon can be replaced." },
+  {
+    title: "Tags and mentions",
+    description: "Define what counts as a tag or mention, how it looks, and what happens when someone clicks it.",
+  },
+  {
+    title: "File uploads",
+    description: "Connect fileHandler() to your upload code for pasted or dropped files. The playground uses image URLs only.",
+  },
+  {
+    title: "Raw HTML",
+    description: "HTML appears as source by default. Your app can provide a sanitizeHtml hook to control what gets rendered.",
+  },
+  { title: "Custom views", description: "Render a Mermaid code block as a diagram or a bare link as a preview card." },
+  {
+    title: "Syntax tree",
+    description:
+      "Use parseAst() and visit() to find tasks, links, or images in Markdown without mounting an editor. Source ranges point back to the original text.",
+  },
 ] as const;
 
 const FAQ_ITEMS: readonly FaqItem[] = [
@@ -169,21 +180,21 @@ const FAQ_ITEMS: readonly FaqItem[] = [
   {
     question: "Which Markdown does it read and write?",
     answer:
-      "CommonMark 0.31.2 plus the GFM extensions for tables, task lists, strikethrough, and autolink literals, GitHub alerts as callouts, and <details> as collapsible sections. All 652 CommonMark spec examples and the GFM spec examples produce the reference HTML. Math, footnotes, tags, and mentions are extensions.",
+      "The parser supports CommonMark 0.31.2 and GitHub Flavored Markdown (GFM) tables, task lists, strikethrough, and autolinks. With GFM autolinks disabled, it matches the reference HTML for all 652 CommonMark examples. The playground treats single line breaks as hard breaks and turns off underlined headings.",
   },
   {
     question: "What happens to Markdown the editor cannot represent?",
     answer:
-      "It is kept as a raw block: shown and edited as source and saved verbatim. Every block you do not edit is saved byte for byte, and loading and saving without edits returns the input unchanged.",
+      "The editor keeps it as an editable block of source text. Loading and saving without edits returns the original Markdown byte for byte.",
   },
   {
     question: "How large is it?",
-    answer: `The project measured the core at about 56 KB minified and gzipped, with the React wrapper adding 1.3 KB and the stylesheet 3.5 KB, on ${EDITOR_SIZE_MEASURED_ON}. The optional emoji list is 18 KB and loads the first time the popup opens.`,
+    answer: `On ${EDITOR_SIZE_MEASURED_ON}, the project measured the core at 91.8 KB minified and gzipped. The React wrapper added 1.3 KB and the stylesheet 5.8 KB. The optional emoji list loads when the popup first opens.`,
   },
   {
     question: "How is it versioned?",
     answer:
-      "Releases follow the Memos calendar versioning, such as 26.10.0 for the first release in October 2026. Versions do not signal breaking changes, so pin an exact version and read the commit log for changes marked as breaking.",
+      "Releases use calendar versions. Any release can include breaking changes. The install command above pins the version used in this playground.",
   },
   {
     question: "Is the editor open source?",
@@ -227,9 +238,8 @@ export default function EditorPage() {
 
             <div className="mt-8 grid gap-8 lg:mt-10 lg:grid-cols-[minmax(0,38rem)_minmax(0,24rem)] lg:items-end lg:justify-between lg:gap-16">
               <p className="min-w-0 max-w-[38rem] text-pretty text-base leading-7 sm:text-lg sm:leading-8">
-                The open-source editor inside Memos, packaged for any web app. Write with a slash menu, a toolbar, and the Markdown
-                shortcuts you already know. What it saves is plain Markdown, and the parts you did not touch come back exactly as they went
-                in.
+                The open-source editor inside Memos works in any web app. Edit a block or switch to Source to write Markdown directly. The
+                Markdown pane shows exactly what your app would save.
               </p>
               <div className="min-w-0">
                 <EditorInstallCommand />
@@ -249,10 +259,10 @@ export default function EditorPage() {
       <section className="py-16 sm:py-20 lg:py-24">
         <div className="site-container grid gap-12 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:items-start lg:gap-20">
           <div>
-            <h2 className={`${styles.heading} text-[2.5rem] sm:text-5xl`}>Nothing is lost on save.</h2>
+            <h2 className={`${styles.heading} text-[2.5rem] sm:text-5xl`}>Only the edited block changes.</h2>
             <p className="mt-5 text-base leading-8">
-              A block editor whose storage format is Markdown. A block you did not edit is written exactly as it was loaded, down to the
-              list marker and the heading style, so the file you opened is the file you get back.
+              Edit one paragraph and the editor keeps the original Markdown for untouched blocks, down to the list markers and heading
+              style.
             </p>
             <dl className="mt-10 grid gap-7">
               {PRINCIPLES.map((principle) => (
@@ -272,10 +282,10 @@ export default function EditorPage() {
       <section className={`${styles.paper} py-16 sm:py-20 lg:py-24`}>
         <div className="site-container">
           <div className="grid gap-5 lg:grid-cols-[minmax(0,26rem)_1fr] lg:items-end lg:gap-20">
-            <h2 className={`${styles.heading} text-[2.5rem] sm:text-5xl`}>A block editor after parsing.</h2>
+            <h2 className={`${styles.heading} text-[2.5rem] sm:text-5xl`}>Editing in both modes.</h2>
             <p className="max-w-2xl text-base leading-8 lg:justify-self-end">
-              Whole blocks can be selected, moved, and changed together. A feature is added only when its result can be written as Markdown
-              that GitHub would render the same way.
+              In Blocks, select text to format it or type a slash to insert a table. In Source, edit the Markdown directly. You can undo
+              changes even after switching modes.
             </p>
           </div>
           <div className="mt-12 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
@@ -294,7 +304,8 @@ export default function EditorPage() {
             <div>
               <h3 className={`${styles.heading} text-3xl sm:text-4xl`}>Shortcuts you already know.</h3>
               <p className={`${styles.muted} mt-4 text-sm leading-7`}>
-                Typed at the start of a line, or around a word. Undo restores the characters, and they are saved escaped so they stay text.
+                In Blocks, start a paragraph with a marker or wrap a word in formatting characters. Press Backspace immediately after a
+                shortcut to restore what you typed.
               </p>
               <a
                 href={EDITOR_SYNTAX_DOC_URL}
@@ -327,8 +338,8 @@ export default function EditorPage() {
               <SizeComparison />
             </div>
             <p className={`${styles.inkMuted} mt-4 max-w-xl text-xs leading-5`}>
-              Measured by the editor project on {EDITOR_SIZE_MEASURED_ON} from the npm versions of that day, React not included. The React
-              wrapper adds 1.3 KB, the stylesheet 3.5 KB, and the optional emoji list 18 KB the first time it opens.
+              The editor project measured the core on {EDITOR_SIZE_MEASURED_ON} and the other packages on {EDITOR_COMPARISON_MEASURED_ON}.
+              These historical measurements exclude React. The chart rounds to the nearest KB.
             </p>
             <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm">
               <a href={EDITOR_ARCHITECTURE_DOC_URL} target="_blank" rel="noopener noreferrer" className={styles.link}>
@@ -348,12 +359,11 @@ export default function EditorPage() {
 
       <section className="py-16 sm:py-20 lg:py-24">
         <div className="site-container grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:items-start lg:gap-20">
-          <div>
+          <div className="min-w-0">
             <h2 className={`${styles.heading} text-[2.5rem] sm:text-5xl`}>Your theme, your syntax.</h2>
             <p className="mt-5 max-w-xl text-base leading-8">
-              Every color, font, and size is a CSS custom property, set from JavaScript or in a stylesheet, with a light and a dark value.
-              The editor has no border or background of its own, so it sits inside your card, comment box, or chat input. The playground
-              above follows this site&apos;s variables the same way.
+              Set colors, fonts, and spacing with CSS variables or the theme option. The playground uses this site’s light and dark colors.
+              Your app can also replace the editor’s labels and icons.
             </p>
             <CodeFrame title="theme.css" code={EDITOR_THEME_SNIPPET} className="mt-8 max-w-xl" />
           </div>

@@ -122,18 +122,37 @@ export function EditorPlayground() {
       <div
         className={`${styles.chrome} flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-b-0 px-4 py-2.5 text-xs leading-6 sm:px-5`}
       >
-        <span className={styles.muted}>
-          <kbd className={styles.key}>/</kbd> opens the block menu, <kbd className={styles.key}>#</kbd> tags,{" "}
-          <kbd className={styles.key}>@</kbd> people, <kbd className={styles.key}>:</kbd> emoji. Select text for the toolbar.
-        </span>
-        <span className={`${styles.muted} ml-auto`} aria-live="polite">
-          {submitted ?? (
-            <>
-              <kbd className={styles.key}>⌘</kbd> or <kbd className={styles.key}>Ctrl</kbd> + <kbd className={styles.key}>Enter</kbd> calls
-              onSubmit
-            </>
-          )}
-        </span>
+        {editable ? (
+          <>
+            <span className={styles.muted}>
+              {mode === "rich" ? (
+                <>
+                  Type <kbd className={styles.key}>/</kbd> for blocks or select text for the toolbar.{" "}
+                </>
+              ) : (
+                <>
+                  Press <kbd className={styles.key}>Enter</kbd> to continue a list.{" "}
+                </>
+              )}
+              Try <kbd className={styles.key}>#</kbd> for tags, <kbd className={styles.key}>@</kbd> for people, or{" "}
+              <kbd className={styles.key}>:</kbd> for emoji.
+            </span>
+            <span className={`${styles.muted} ml-auto`} aria-live="polite">
+              {submitted ?? (
+                <>
+                  <kbd className={styles.key}>⌘</kbd> or <kbd className={styles.key}>Ctrl</kbd> + <kbd className={styles.key}>Enter</kbd>{" "}
+                  calls onSubmit
+                </>
+              )}
+            </span>
+          </>
+        ) : (
+          <span className={styles.muted}>
+            {mode === "rich"
+              ? "In this read-only view, you can still check tasks and open links."
+              : "Select and copy Markdown in this read-only view."}
+          </span>
+        )}
       </div>
     </div>
   );

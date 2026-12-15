@@ -1,14 +1,16 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { commands, loadMarkdown, serializeMarkdown } from "@usememos/editor";
+import { commands, createState, loadMarkdown, paragraph, serializeMarkdown } from "@usememos/editor";
 import { describe, expect, it } from "vitest";
 import {
+  EDITOR_INSTALL_COMMAND,
   EDITOR_PLAYGROUND_SAMPLE,
   EDITOR_PRESERVE_AFTER,
   EDITOR_PRESERVE_BEFORE,
   EDITOR_PRESERVE_EDIT,
   EDITOR_PRESERVE_EDITED_LINE,
+  EDITOR_TYPING_SHORTCUTS,
   EDITOR_VERSION,
 } from "./editor";
 
@@ -25,12 +27,24 @@ describe("editor page facts", () => {
 
     expect(packageJson.dependencies["@usememos/editor"]).toBe(EDITOR_VERSION);
     expect(installed.version).toBe(EDITOR_VERSION);
+    expect(EDITOR_INSTALL_COMMAND).toContain(`@usememos/editor@${installed.version}`);
   });
 
   it("loads the playground sample without losing a byte", () => {
     const { doc, source } = loadMarkdown(EDITOR_PLAYGROUND_SAMPLE, { breaks: true, setext: false });
 
     expect(serializeMarkdown(doc, { source, breaks: true, setext: false })).toBe(EDITOR_PLAYGROUND_SAMPLE);
+    expect(doc.blocks).toContainEqual(expect.objectContaining({ type: "listItem", listType: "task", checked: false }));
+    expect(doc.blocks).toContainEqual(expect.objectContaining({ type: "heading", quote: true, callout: "tip" }));
+  });
+
+  it.each(EDITOR_TYPING_SHORTCUTS)("recognizes the advertised shortcut '$typed' as you type", ({ typed }) => {
+    let state = createState({ blocks: [paragraph()] });
+    for (const [index, char] of Array.from(typed).entries()) {
+      state = commands.insertText(state, char);
+      const result = commands.applyBlockInputRules(state) ?? commands.applyInlineInputRules(state);
+      expect(result !== null).toBe(index === typed.length - 1);
+    }
   });
 
   it("keeps every block it did not edit byte for byte in the preserved-source figure", () => {

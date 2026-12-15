@@ -4,38 +4,37 @@
  */
 
 export const EDITOR_PACKAGE_NAME = "@usememos/editor";
-export const EDITOR_VERSION = "26.10.25";
+export const EDITOR_VERSION = "26.12.2";
 export const EDITOR_GITHUB_URL = "https://github.com/usememos/editor";
 export const EDITOR_NPM_URL = "https://www.npmjs.com/package/@usememos/editor";
 export const EDITOR_README_URL = `${EDITOR_GITHUB_URL}#readme`;
 export const EDITOR_SYNTAX_DOC_URL = `${EDITOR_GITHUB_URL}/blob/main/docs/syntax.md`;
 export const EDITOR_ARCHITECTURE_DOC_URL = `${EDITOR_GITHUB_URL}/blob/main/docs/architecture.md`;
 export const EDITOR_LICENSE_URL = `${EDITOR_GITHUB_URL}/blob/main/LICENSE`;
-export const EDITOR_INSTALL_COMMAND = `npm install ${EDITOR_PACKAGE_NAME}`;
+export const EDITOR_INSTALL_COMMAND = `npm i -E ${EDITOR_PACKAGE_NAME}@${EDITOR_VERSION}`;
 
 /** What people type in the playground. Note style, as Memos uses it: line breaks stay, no setext headings. */
-export const EDITOR_PLAYGROUND_SAMPLE = `## Release notes #work/editor
+export const EDITOR_PLAYGROUND_SAMPLE = `## Release checklist #work/editor
 
-This is **@usememos/editor**, the block editor inside Memos. It edits blocks and stores *Markdown*, nothing else. Type \`/\` for a block, \`#\` for a tag, \`@\` for a person, or select some text for the toolbar.
+Ask @ada to review the **installation steps** in the [deployment guide](/docs/deploy).
 
-- [x] Watch the Markdown pane while you type
-- [ ] Press Tab on a list item to nest it
-- [ ] Type \`> [!tip] \` at the start of a line
+- [x] Check the links in the guide
+- [ ] Test the shortcuts below
+- [ ] Review the layout on a phone
 
 > [!TIP]
-> A block you did not touch is saved exactly as it was loaded.
+> ### Editing tasks
+> Check a task, then switch to *Source* to see its \`[x]\` marker.
 
-| Shortcut | Becomes |
+| Type | Result |
 | :-- | :-- |
 | \`# \` | Heading |
-| \`- [ ] \` | Task |
-| \`---\` | Divider |
+| \`[ ] \` | Task |
+| \`![alt](url)\` | Image |
 
 \`\`\`ts
 const editor = new Editor({ element, content, onChange });
 \`\`\`
-
-Ask @ada to try the link card, then file it under #reading.
 `;
 
 /**
@@ -78,17 +77,22 @@ export const EDITOR_TYPING_SHORTCUTS = [
   { typed: "1. ", becomes: "Numbered list item, starting at that number" },
   { typed: "[ ] ", becomes: "Task list item" },
   { typed: "> ", becomes: "Quote" },
-  { typed: "> [!tip] ", becomes: "Callout: note, tip, important, warning or caution" },
+  { typed: "[!tip] ", becomes: "Callout (note, tip, important, warning or caution)" },
   { typed: ">>> ", becomes: "Collapsible section with the rest of the line as its title" },
   { typed: "```ts ", becomes: "Code block in that language" },
   { typed: "---", becomes: "Divider, on the third dash" },
-  { typed: "**bold**", becomes: "Bold, with the asterisks removed as you close them" },
+  { typed: "**bold**", becomes: "Bold" },
+  { typed: "*italic*", becomes: "Italic" },
+  { typed: "~~strike~~", becomes: "Strikethrough" },
+  { typed: "`code`", becomes: "Inline code" },
+  { typed: "![alt](url)", becomes: "Image when you type the closing parenthesis" },
 ] as const;
 
-export const EDITOR_REACT_SNIPPET = `import { MarkdownEditor } from "@usememos/editor/react";
+export const EDITOR_REACT_SNIPPET = `import { useState } from "react";
+import { MarkdownEditor } from "@usememos/editor/react";
 import "@usememos/editor/style.css";
 
-function CommentBox() {
+function CommentBox({ post }) {
   const [markdown, setMarkdown] = useState("");
   return (
     <MarkdownEditor
@@ -112,11 +116,15 @@ const editor = new Editor({
 export const EDITOR_THEME_SNIPPET = `:root {
   --mbe-accent-light: #0969da;
   --mbe-accent-dark: #58a6ff;
-  --mbe-font: Inter, sans-serif;
+}
+
+.mbe-root {
+  --mbe-source-font: var(--mbe-mono);
 }`;
 
 /** Date of the editor project's size measurements (`npm run size`, minified and gzipped, 1 KB = 1,000 bytes). */
-export const EDITOR_SIZE_MEASURED_ON = "2026-10-13";
+export const EDITOR_SIZE_MEASURED_ON = "2026-10-28";
+export const EDITOR_COMPARISON_MEASURED_ON = "2026-10-13";
 
 /**
  * The same measurement for other editors set up for Markdown with tables,
@@ -124,7 +132,7 @@ export const EDITOR_SIZE_MEASURED_ON = "2026-10-13";
  * React not included).
  */
 export const EDITOR_SIZE_COMPARISON: readonly { name: string; detail: string; kb: number; subject?: boolean }[] = [
-  { name: "@usememos/editor", detail: "Editor only", kb: 56, subject: true },
+  { name: "@usememos/editor", detail: "Editor only", kb: 92, subject: true },
   { name: "Milkdown 7.22", detail: "Kit: core, CommonMark and GFM presets, history, listener", kb: 141 },
   { name: "Tiptap 3.31", detail: "StarterKit, Markdown, tables, task lists", kb: 155 },
   { name: "Lexical 0.52", detail: "Rich text, history, Markdown, lists, links, code, tables", kb: 160 },

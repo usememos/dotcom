@@ -21,8 +21,8 @@ importers:
         specifier: 1.20.4
         version: 1.20.4(next@16.3.3(@types/node@26.4.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(supports-color@10.2.2)(wrangler@4.127.1)
       '@usememos/editor':
-        specifier: 26.10.25
-        version: 26.10.25(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+        specifier: 26.12.2
+        version: 26.12.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -2460,8 +2460,8 @@ packages:
   '@ungap/structured-clone@1.4.0':
     resolution: {integrity: sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==}
 
-  '@usememos/editor@26.10.25':
-    resolution: {integrity: sha512-3lxCH9WcwiB+2G7q0woodTXhfTiFY7iIex3S7TxHwNxwWB/Ub0RDFIXm5eWE+ODynT50zAG4Lb3tK5lZPSEvQg==}
+  '@usememos/editor@26.12.2':
+    resolution: {integrity: sha512-pVhgl2I47TkMpHgVvaytRPlL/YND1KYanV6yv3g5+oAuHK8AjQSzGT/kb6IzrT8Hn+5x+qYLIXi6SN8smwogOg==}
     peerDependencies:
       react: '>=18'
       react-dom: '>=18'
@@ -6922,7 +6922,7 @@ snapshots:
 
   '@ungap/structured-clone@1.4.0': {}
 
-  '@usememos/editor@26.10.25(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
+  '@usememos/editor@26.12.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     optionalDependencies:
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)

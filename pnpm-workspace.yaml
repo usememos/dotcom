@@ -4,6 +4,6 @@ allowBuilds:
   sharp: true
   workerd: true
 minimumReleaseAgeExclude:
-  - '@usememos/editor@26.10.25'
+  - '@usememos/editor@26.12.2'
 patchedDependencies:
   '@opennextjs/aws@4.1.2': patches/@opennextjs__aws@4.1.2.patch
