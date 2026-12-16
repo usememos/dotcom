@@ -96,6 +96,7 @@ const checks = [
   { path: "/brand/lockup.svg", type: "text", contains: "currentColor", cacheControlIncludes: "public,max-age=0,must-revalidate" },
   { path: "/brand/previews/timeline-light.png", type: "png" },
   { path: "/brand/previews/timeline-dark.png", type: "png" },
+  { path: "/brand/previews/memos-stack.png", type: "png", cacheControlIncludes: "public,max-age=0,must-revalidate" },
   { path: "/api/search", type: "search-index" },
   { path: "/sitemap.xml", type: "text", contains: "<urlset", excludes: "/compare" },
   { path: "/blog/feed.xml", type: "text", contains: "<rss" },

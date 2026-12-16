@@ -5,8 +5,10 @@ import { HomeFaqSection } from "@/features/marketing/components/home-faq-section
 import { HomeFindSection } from "@/features/marketing/components/home-find-section";
 import { HomeOwnSection } from "@/features/marketing/components/home-own-section";
 import { HomeWriteSection } from "@/features/marketing/components/home-write-section";
+import { BRAND_ASSETS_PATH } from "@/shared/lib/brand-assets";
 import { BRAND_DESCRIPTION, BRAND_HEADLINE, BRAND_SEARCH_TITLE, BRAND_TITLE } from "@/shared/lib/branding";
-import { buildDefaultOpenGraphImages, DEFAULT_OG_IMAGE } from "@/shared/lib/seo";
+import { absoluteUrl, buildDefaultOpenGraphImages, DEFAULT_OG_IMAGE } from "@/shared/lib/seo";
+import { JsonLdScript } from "@/shared/ui/json-ld-script";
 
 export const metadata: Metadata = {
   title: {
@@ -34,11 +36,21 @@ export const metadata: Metadata = {
   },
 };
 
+const homePageJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  url: absoluteUrl("/"),
+  name: BRAND_SEARCH_TITLE,
+  isPartOf: { "@id": absoluteUrl("/#website") },
+  primaryImageOfPage: absoluteUrl(`${BRAND_ASSETS_PATH}/previews/memos-stack.png`),
+};
+
 export default function HomePage() {
   const headlineAccentStart = BRAND_HEADLINE.indexOf("everyday thoughts.");
 
   return (
     <main className="flex flex-1 flex-col overflow-x-hidden bg-white dark:bg-zinc-950">
+      <JsonLdScript data={homePageJsonLd} />
       <HeroSection
         title={
           <>

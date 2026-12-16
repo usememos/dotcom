@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -28,6 +29,7 @@ vi.mock("@/features/marketing/components/home-faq-section", () => ({
 }));
 
 import { BRAND_DESCRIPTION, BRAND_HEADLINE, BRAND_SEARCH_TITLE, BRAND_TITLE } from "@/shared/lib/branding";
+import { DEFAULT_OG_IMAGE } from "@/shared/lib/seo";
 import HomePage, { metadata } from "./page";
 
 describe("HomePage", () => {
@@ -43,6 +45,21 @@ describe("HomePage", () => {
     expect(metadata.title).toEqual({ absolute: BRAND_SEARCH_TITLE });
     expect(metadata.openGraph?.title).toBe(BRAND_TITLE);
     expect(metadata.twitter?.title).toBe(BRAND_TITLE);
+  });
+
+  it("suggests a square search thumbnail while keeping wide social previews", async () => {
+    const { container } = render(<HomePage />);
+    const scripts = container.querySelectorAll('script[type="application/ld+json"]');
+    const page = Array.from(scripts, (script) => JSON.parse(script.textContent ?? "{}")).find((entry) => entry["@type"] === "WebPage");
+
+    expect(page).toMatchObject({
+      url: "https://usememos.com/",
+      primaryImageOfPage: "https://usememos.com/brand/previews/memos-stack.png",
+    });
+    const png = await readFile(`public${new URL(page.primaryImageOfPage).pathname}`);
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 1200]);
+    expect(metadata.openGraph?.images).toEqual([expect.objectContaining({ url: DEFAULT_OG_IMAGE, width: 1200, height: 630 })]);
+    expect(metadata.twitter?.images).toEqual([DEFAULT_OG_IMAGE]);
   });
 
   it("emphasizes only everyday thoughts with the shared brand accent", () => {
