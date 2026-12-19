@@ -15,6 +15,19 @@ vi.mock("@/shared/ui/carbon-ad-card", () => ({
 describe("official Hero preview styles", () => {
   const css = readFileSync("src/features/marketing/components/home-hero.module.css", "utf8");
 
+  it("leaves room for the sticky header above a linked memo", () => {
+    expect(css).toMatch(/\.memoFeed > article\s*\{[^}]*scroll-margin-top: 4rem;/);
+  });
+
+  it("shows the sidebar and its grid column at the same preview width", () => {
+    render(<MemoHeroMock />);
+    const preview = screen.getByTestId("memo-hero-mock");
+    const sidebar = preview.querySelector("aside");
+    expect(preview).toHaveClass("@container");
+    expect(sidebar).toHaveClass("hidden", "@xl:flex");
+    expect(sidebar?.parentElement?.className).toContain("@xl:grid-cols-");
+  });
+
   it("scopes both official palettes to the Hero rather than other reconstructions", () => {
     const light = css.match(/^\.mock \{([^}]+)\}/m)?.[1] ?? "";
     const dark = css.match(/^\[class~="dark"\] \.mock \{([^}]+)\}/m)?.[1] ?? "";

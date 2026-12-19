@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SITE_NAV_LINKS } from "@/shared/lib/seo";
 import { SiteHeader } from "./site-header";
@@ -9,10 +10,6 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("next/navigation", () => ({
   usePathname: () => mocks.pathname,
-}));
-
-vi.mock("@/features/marketing/hooks/use-github-star-count", () => ({
-  useGithubStarCount: () => "60K+",
 }));
 
 describe("SiteHeader", () => {
@@ -32,11 +29,12 @@ describe("SiteHeader", () => {
     expect(screen.getByRole("button", { name: "Resources" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Product" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Tools" })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Demo" })).toHaveAttribute("href", "https://demo.usememos.com/");
+    expect(screen.queryByRole("link", { name: "Demo" })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Installation" })).toHaveAttribute("href", "/docs/getting-started");
-    const githubLink = screen.getByRole("link", { name: "Memos on GitHub, 60K+ stars" });
+    const githubLink = screen.getByRole("link", { name: "GitHub" });
     expect(githubLink).toHaveAttribute("href", "https://github.com/usememos/memos");
-    expect(within(githubLink).getByText("60K+")).toBeInTheDocument();
+    expect(githubLink).toHaveTextContent(/^GitHub$/);
+    expect(githubLink).toHaveAttribute("rel", "noopener noreferrer");
     expect(screen.queryByText("Theme")).not.toBeInTheDocument();
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /search/i })).not.toBeInTheDocument();
@@ -72,16 +70,13 @@ describe("SiteHeader", () => {
 
   it("uses consistent text links and explicitly sized 14px utility icons", () => {
     render(<SiteHeader />);
-    const links = [
-      screen.getByRole("link", { name: "Memos on GitHub, 60K+ stars" }),
-      screen.getByRole("link", { name: "Demo" }),
-      screen.getByRole("link", { name: "Installation" }),
-    ];
+    const links = [screen.getByRole("link", { name: "GitHub" }), screen.getByRole("link", { name: "Installation" })];
     for (const link of links) {
       expect(link.className).toBe(links[0].className);
       expect(link).toHaveClass("h-8", "text-sm", "font-semibold", "focus-visible:outline-2");
       expect(link).not.toHaveClass("rounded-full", "border");
-      for (const icon of link.querySelectorAll("svg")) expect(icon).toHaveClass("size-3.5", "shrink-0");
+      expect(link.querySelectorAll("svg")).toHaveLength(1);
+      expect(link.querySelector("svg")).toHaveClass("size-3.5", "shrink-0");
     }
   });
 
@@ -90,7 +85,7 @@ describe("SiteHeader", () => {
     const desktopClass = screen.getByRole("link", { name: "Installation" }).className;
     fireEvent.click(screen.getByRole("button", { name: "Open navigation menu" }));
     const panel = within(document.getElementById("site-mobile-navigation") as HTMLElement);
-    for (const name of ["Memos on GitHub, 60K+ stars", "Demo", "Installation"]) {
+    for (const name of ["GitHub", "Installation"]) {
       const link = panel.getByRole("link", { name });
       expect(link.className).toBe(desktopClass);
       for (const icon of link.querySelectorAll("svg")) expect(icon).toHaveClass("size-3.5");
@@ -123,6 +118,51 @@ describe("SiteHeader", () => {
     }
   });
 
+  it("shows only the most recently opened desktop group across keyboard and pointer input", async () => {
+    const user = userEvent.setup();
+    render(<SiteHeader />);
+    const resources = screen.getByRole("button", { name: "Resources" });
+    const features = screen.getByRole("link", { name: "Features" });
+    await user.click(resources);
+    await user.tab();
+    expect(screen.getByRole("link", { name: /Changelog/ })).toHaveFocus();
+
+    await user.hover(features);
+    expect(resources).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("link", { name: /Changelog/ })).toBeNull();
+    expect(features).toHaveAttribute("aria-expanded", "true");
+    await user.unhover(features);
+    expect(features).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("closes the desktop dropdown on Escape and returns focus without reopening it", async () => {
+    const user = userEvent.setup();
+    render(<SiteHeader />);
+    const features = screen.getByRole("link", { name: "Features" });
+    await user.tab();
+    await user.tab();
+    expect(features).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole("link", { name: /All Features/ })).toHaveFocus();
+    await user.keyboard("{Escape}");
+    expect(features).toHaveFocus();
+    expect(features).toHaveAttribute("aria-expanded", "false");
+    await user.tab();
+    expect(screen.getByRole("link", { name: "Use Cases" })).toHaveFocus();
+  });
+
+  it("dismisses a hover-only dropdown without moving keyboard focus", async () => {
+    const user = userEvent.setup();
+    render(<SiteHeader />);
+    const resources = screen.getByRole("button", { name: "Resources" });
+    await user.tab();
+    await user.hover(resources);
+    expect(resources).toHaveAttribute("aria-expanded", "true");
+    await user.keyboard("{Escape}");
+    expect(resources).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("link", { name: "Memos" })).toHaveFocus();
+  });
+
   it("keeps the mobile panel referenced by aria-controls while collapsed", () => {
     render(<SiteHeader />);
 
@@ -149,7 +189,7 @@ describe("SiteHeader", () => {
     const panel = within(document.querySelector("#site-mobile-navigation") as HTMLElement);
     expect(panel.getByRole("link", { name: /Features/ })).toHaveAttribute("href", "/features");
     expect(panel.getByRole("link", { name: /API Reference/ })).toHaveAttribute("href", "/docs/api");
-    expect(panel.getByRole("link", { name: /Demo/ })).toHaveAttribute("href", "https://demo.usememos.com/");
+    expect(panel.queryByRole("link", { name: /Demo/ })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Close navigation menu" }));
     expect(screen.getByRole("button", { name: "Open navigation menu" })).toHaveAttribute("aria-expanded", "false");

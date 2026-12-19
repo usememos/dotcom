@@ -1,19 +1,10 @@
 "use client";
 
-import { ArrowRightIcon, ArrowUpRightIcon, ChevronDownIcon, MenuIcon, StarIcon, XIcon } from "lucide-react";
+import { ArrowRightIcon, ArrowUpRightIcon, ChevronDownIcon, MenuIcon, XIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { useGithubStarCount } from "@/features/marketing/hooks/use-github-star-count";
-import {
-  GITHUB_REPO_URL,
-  SITE_NAV_CTA,
-  SITE_NAV_DEMO,
-  SITE_NAV_ITEMS,
-  SITE_NAV_LINKS,
-  type SiteNavGroup,
-  type SiteNavLink,
-} from "@/shared/lib/seo";
+import { useEffect, useId, useRef, useState } from "react";
+import { GITHUB_REPO_URL, SITE_NAV_CTA, SITE_NAV_ITEMS, SITE_NAV_LINKS, type SiteNavGroup, type SiteNavLink } from "@/shared/lib/seo";
 import { cn } from "@/shared/lib/utils";
 import { buttonVariants } from "@/shared/ui/button";
 import { GithubIcon } from "@/shared/ui/github-icon";
@@ -25,25 +16,12 @@ const DESKTOP_NAV_ITEM_CLASS =
 const UTILITY_LINK_CLASS =
   "inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
-function SiteUtilityLinks({ githubStarCount }: { githubStarCount: string }) {
+function SiteUtilityLinks() {
   return (
     <>
-      <a
-        href={GITHUB_REPO_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`Memos on GitHub, ${githubStarCount} stars`}
-        className={UTILITY_LINK_CLASS}
-      >
+      <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className={UTILITY_LINK_CLASS}>
         <GithubIcon aria-hidden="true" className="size-3.5 shrink-0" />
-        <StarIcon aria-hidden="true" className="size-3.5 shrink-0 fill-current" />
-        <span aria-hidden="true" className="tabular-nums">
-          {githubStarCount}
-        </span>
-      </a>
-      <a href={SITE_NAV_DEMO.href} target="_blank" rel="noopener noreferrer" className={UTILITY_LINK_CLASS}>
-        {SITE_NAV_DEMO.name}
-        <ArrowUpRightIcon aria-hidden="true" className="size-3.5 shrink-0" />
+        GitHub
       </a>
       <Link href={SITE_NAV_CTA.href} prefetch={false} className={UTILITY_LINK_CLASS}>
         {SITE_NAV_CTA.name}
@@ -98,34 +76,60 @@ function MobileSiteNavLink({ item, pathname, activeHref }: MobileSiteNavLinkProp
   );
 }
 
-// Rendered as plain markup revealed with CSS (no portal, no mount-on-open) so
-// every menu link and the group trigger are in the server HTML for crawlers.
-function DesktopNavGroup({ group, pathname, activeHref }: { group: SiteNavGroup; pathname: string; activeHref?: string }) {
+interface DesktopNavGroupProps {
+  group: SiteNavGroup;
+  pathname: string;
+  activeHref?: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+// Keep every dropdown link in the server HTML, even when the panel is closed.
+function DesktopNavGroup({ group, pathname, activeHref, open, onOpenChange }: DesktopNavGroupProps) {
+  const panelId = useId();
   const isActive = group.items.some((item) => item.href === activeHref);
   const triggerClassName = cn(
     DESKTOP_NAV_ITEM_CLASS,
-    "cursor-pointer group-hover:bg-muted group-hover:text-foreground group-focus-within:bg-muted group-focus-within:text-foreground group-hover:[&_svg]:rotate-180 group-focus-within:[&_svg]:rotate-180",
+    "cursor-pointer",
+    open && "bg-muted text-foreground [&_svg]:rotate-180",
     isActive && "text-primary",
   );
+  const triggerProps = {
+    "aria-controls": panelId,
+    "aria-expanded": open,
+    className: triggerClassName,
+    onFocus: () => onOpenChange(true),
+  };
   const triggerContent = (
     <>
       {group.name}
-      <ChevronDownIcon aria-hidden="true" className="size-3.5 transition-transform" />
+      <ChevronDownIcon aria-hidden="true" className="size-3.5 motion-safe:transition-transform" />
     </>
   );
 
   return (
-    <div className="group relative">
+    <div
+      className="relative"
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") onOpenChange(true);
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType === "mouse" && !event.currentTarget.contains(document.activeElement)) onOpenChange(false);
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) onOpenChange(false);
+      }}
+    >
       {group.href ? (
-        <Link href={group.href} prefetch={false} aria-current={pathname === group.href ? "page" : undefined} className={triggerClassName}>
+        <Link href={group.href} prefetch={false} aria-current={pathname === group.href ? "page" : undefined} {...triggerProps}>
           {triggerContent}
         </Link>
       ) : (
-        <button type="button" className={triggerClassName}>
+        <button type="button" {...triggerProps} onClick={() => onOpenChange(true)}>
           {triggerContent}
         </button>
       )}
-      <div className="invisible absolute top-full left-0 z-50 pt-2 opacity-0 transition-opacity duration-100 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+      <div id={panelId} hidden={!open} className="absolute top-full left-0 z-50 pt-2 transition-opacity duration-100 starting:opacity-0">
         <ul className="w-64 space-y-1 rounded-lg bg-popover p-1.5 text-popover-foreground shadow-md ring-1 ring-foreground/10">
           {group.items.map((item) => {
             const itemClassName = cn(
@@ -170,29 +174,29 @@ function DesktopNavGroup({ group, pathname, activeHref }: { group: SiteNavGroup;
 export function SiteHeader() {
   const pathname = usePathname();
   const activeHref = getActiveNavHref(pathname);
-  const githubStarCount = useGithubStarCount();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const mobileMenuOpen = openMenu === MOBILE_NAV_ID;
   const headerRef = useRef<HTMLElement>(null);
-  const toggleRef = useRef<HTMLButtonElement>(null);
 
   // A route change leaves the panel covering the new page: SiteHeader lives in
   // the persistent (site) layout, so it never unmounts between navigations.
   useEffect(() => {
-    setMobileMenuOpen(false);
+    setOpenMenu(null);
   }, [pathname]);
 
   useEffect(() => {
-    if (!mobileMenuOpen) return;
+    if (!openMenu) return;
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      setMobileMenuOpen(false);
-      toggleRef.current?.focus();
+      const trigger = headerRef.current?.querySelector<HTMLElement>('[aria-expanded="true"]');
+      // Restore keyboard focus before closing, since focusing a desktop trigger opens it.
+      if (openMenu === MOBILE_NAV_ID || trigger?.parentElement?.contains(document.activeElement)) trigger?.focus();
+      setOpenMenu(null);
     };
 
     const onPointerDown = (event: PointerEvent) => {
-      if (headerRef.current?.contains(event.target as Node)) return;
-      setMobileMenuOpen(false);
+      if (!headerRef.current?.contains(event.target as Node)) setOpenMenu(null);
     };
 
     document.addEventListener("keydown", onKeyDown);
@@ -202,7 +206,7 @@ export function SiteHeader() {
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("pointerdown", onPointerDown);
     };
-  }, [mobileMenuOpen]);
+  }, [openMenu]);
 
   return (
     <header ref={headerRef} className="sticky top-0 z-40 h-14 border-b border-border bg-background/85 backdrop-blur-lg">
@@ -219,7 +223,15 @@ export function SiteHeader() {
           {SITE_NAV_ITEMS.map((item) => (
             <li key={item.name}>
               {"items" in item ? (
-                <DesktopNavGroup group={item} pathname={pathname} activeHref={activeHref} />
+                <DesktopNavGroup
+                  group={item}
+                  pathname={pathname}
+                  activeHref={activeHref}
+                  open={openMenu === item.name}
+                  onOpenChange={(open) => {
+                    if (open || openMenu === item.name) setOpenMenu(open ? item.name : null);
+                  }}
+                />
               ) : (
                 <Link
                   href={item.href}
@@ -235,17 +247,16 @@ export function SiteHeader() {
         </ul>
 
         <div className="ml-auto hidden items-center gap-2 lg:flex">
-          <SiteUtilityLinks githubStarCount={githubStarCount} />
+          <SiteUtilityLinks />
         </div>
 
         <button
-          ref={toggleRef}
           type="button"
           className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "ml-auto lg:hidden")}
           aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
           aria-controls={MOBILE_NAV_ID}
           aria-expanded={mobileMenuOpen}
-          onClick={() => setMobileMenuOpen((open) => !open)}
+          onClick={() => setOpenMenu(mobileMenuOpen ? null : MOBILE_NAV_ID)}
         >
           {mobileMenuOpen ? <XIcon /> : <MenuIcon />}
         </button>
@@ -273,7 +284,7 @@ export function SiteHeader() {
               ),
             )}
             <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
-              <SiteUtilityLinks githubStarCount={githubStarCount} />
+              <SiteUtilityLinks />
             </div>
           </div>
         </div>

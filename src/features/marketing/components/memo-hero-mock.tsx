@@ -110,7 +110,7 @@ function TagsSection() {
 
 function AppSidebar() {
   return (
-    <aside aria-hidden="true" className="hidden min-h-0 flex-col border-r border-[var(--mock-border)] bg-[var(--mock-sidebar)] sm:flex">
+    <aside aria-hidden="true" className="hidden min-h-0 flex-col border-r border-[var(--mock-border)] bg-[var(--mock-sidebar)] @xl:flex">
       <SidebarHeader />
       <GlobalNav />
       <div className="mx-3 mt-1.5 border-t border-[var(--mock-border)]" />
@@ -137,7 +137,7 @@ function Timeline() {
 
 export function MemoHeroMock() {
   return (
-    <div className={styles.mock} data-testid="memo-hero-mock">
+    <div className={`@container ${styles.mock}`} data-testid="memo-hero-mock">
       <h2 className="sr-only">An example week in Memos</h2>
       <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-[0_30px_80px_rgba(24,24,27,0.14)] dark:border-white/12 dark:bg-zinc-900 dark:shadow-[0_30px_80px_rgba(0,0,0,0.35)]">
         <div
@@ -154,9 +154,8 @@ export function MemoHeroMock() {
           </div>
         </div>
 
-        {/* The sidebar column is the only width literal here, and the calendar sets its floor:
-            below ~12rem the seven day cells stop being legible at this type scale. */}
-        <div className="grid h-[29rem] grid-cols-1 grid-rows-[minmax(0,1fr)] bg-[var(--mock-canvas)] sm:grid-cols-[12rem_minmax(0,1fr)]">
+        {/* At 36rem the preview can fit the 12rem calendar and still leave 24rem for the timeline. */}
+        <div className="grid h-[29rem] grid-cols-1 grid-rows-[minmax(0,1fr)] bg-[var(--mock-canvas)] @xl:grid-cols-[12rem_minmax(0,1fr)]">
           <AppSidebar />
           <MemoHeroContent>
             <div aria-hidden="true" className="shrink-0">

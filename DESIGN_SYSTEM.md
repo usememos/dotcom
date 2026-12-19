@@ -543,12 +543,14 @@ may use buttons, but ordinary destination links MUST NOT be presented as a
 conversion button row. The shared closing `StartSection` is a compact reference
 section with documentation and demo links, without a second composer or slogan.
 
-The site header's GitHub, Demo, and Installation links share one quiet text-link
-treatment on desktop and inside the mobile menu: 32px height, 14px semibold text,
-14px icons, consistent spacing, and visible keyboard focus. Do not give one of
-these destinations a separate pill, border, or filled button treatment. Mobile
-links may wrap together when space is limited. Use the collapsed navigation below
-1024px so the full link set does not crowd or overflow tablet-width headers.
+The public site header has two utility links on desktop and inside the mobile
+menu. Show the GitHub icon and label without a star count, followed by
+Installation. Keep Demo in the homepage hero and footer so the header stays
+focused on navigation. Both header links use the same quiet treatment with
+32px height, 14px semibold text, 14px icons, consistent spacing, and visible
+keyboard focus. Do not use a pill, border, or filled button for either link.
+Mobile links may wrap when space is limited. Use the collapsed navigation
+below 1024px so the full link set does not crowd tablet-width headers.
 
 ### 13.2 Interaction
 

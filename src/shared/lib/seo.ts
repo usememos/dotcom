@@ -4,7 +4,6 @@ import { BRAND_TITLE } from "./branding";
 export const BASE_URL = "https://usememos.com";
 export const SITE_NAME = "Memos";
 export const GITHUB_REPO_URL = "https://github.com/usememos/memos";
-export const GITHUB_STAR_COUNT_PLACEHOLDER = "60K+";
 export const DEFAULT_OG_IMAGE = `${BASE_URL}/og/home/image.png`;
 export const DEFAULT_OG_IMAGE_ALT = BRAND_TITLE;
 
@@ -58,13 +57,6 @@ export const SITE_NAV_ITEMS = [
 ] as const satisfies readonly (SiteNavGroup | SiteNavLink)[];
 
 export const SITE_NAV_LINKS = SITE_NAV_ITEMS.flatMap<SiteNavLink>((item) => ("items" in item ? [...item.items] : [item]));
-
-export const SITE_NAV_DEMO = {
-  name: "Demo",
-  href: "https://demo.usememos.com/",
-  description: "A public Memos timeline",
-  external: true,
-} as const satisfies SiteNavLink;
 
 export const SITE_NAV_CTA = {
   name: "Installation",

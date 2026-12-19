@@ -153,7 +153,8 @@
 
 .memoFeed > article {
   flex-shrink: 0;
-  scroll-margin: 8px;
+  /* Fragment links scroll both the timeline and the page under the sticky header. */
+  scroll-margin-top: 4rem;
 }
 
 .mockContent:focus-visible {

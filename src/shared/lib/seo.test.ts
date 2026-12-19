@@ -5,7 +5,6 @@ import {
   buildDefaultOpenGraphImages,
   buildFaqJsonLd,
   buildSiteNavigationJsonLd,
-  SITE_NAV_DEMO,
   SITE_NAV_ITEMS,
   SITE_NAV_LINKS,
 } from "./seo";
@@ -55,8 +54,7 @@ describe("seo", () => {
   });
 
   it("keeps the live demo out of the crawlable navigation links", () => {
-    expect(SITE_NAV_DEMO.external).toBe(true);
-    expect(SITE_NAV_LINKS.some((item) => item.href === SITE_NAV_DEMO.href)).toBe(false);
+    expect(SITE_NAV_LINKS.some((item) => item.href === "https://demo.usememos.com/")).toBe(false);
   });
 
   it("emits internal navigation destinations as structured data", () => {
