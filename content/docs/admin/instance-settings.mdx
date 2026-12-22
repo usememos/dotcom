@@ -43,6 +43,8 @@ From 26.11.3, **Settings → AI** names each provider by the service it connects
 3. Choose a provider and model for **Transcription**, for tag suggestions, or for both. A capability stays off until both are chosen.
 4. Use **Try it** to run transcription or tag suggestions with the saved settings. Each run is a real request to your provider, and nothing is saved.
 
+From 26.12.0-rc.2, choosing DeepSeek for transcription uses its fixed speech recognition model. It detects the language automatically. Recordings must be at most 120 seconds long and no larger than 8 MiB after conversion. See [audio transcription](/docs/usage/attachments#transcribing-audio).
+
 Each provider shows its status and lists its models in a searchable field. An endpoint must answer without redirecting, and its address is resolved on the Memos server. If Memos runs in a container, use `host.docker.internal` or the service name instead of `localhost`.
 
 From 26.12.0-rc.1, an endpoint without a path takes the path of its type's API: `/v1` for OpenAI and Ollama, `/api/v1` for OpenRouter, and `/v1beta` for Gemini. `http://host:11434` reaches Ollama at `http://host:11434/v1`. The provider form shows where requests go. An OpenAI-compatible or Anthropic-compatible endpoint is used as written.

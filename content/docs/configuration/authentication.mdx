@@ -41,15 +41,13 @@ In 0.31, sign-in and lookup use exact-case usernames. `Alice` and `alice` are di
 
 ### Disable password authentication
 
-Admins can disable password sign-in for regular users after SSO is configured. When password auth is disabled:
+Before disabling password sign-in, link an administrator account to your identity provider. In a separate browser session, sign in through SSO and verify that you can open the admin settings.
 
-- regular users must sign in with SSO
-- password-based registration is unavailable
-- admins can still use password sign-in through the admin sign-in path
-- the regular sign-in page hides the password form
-- with a single SSO provider, sign-in starts SSO automatically and returns you to the page you wanted
+On **26.11.3 and 26.12.0-rc.1**, disabling password sign-in applies to regular users. Administrators can still sign in at `/auth/admin`.
 
-Keep at least one admin account with a known password. This gives you a recovery path if an SSO provider is misconfigured or temporarily unavailable.
+**From 26.12.0-rc.2**, `disallowPasswordAuth` applies to everyone and the `/auth/admin` page is gone. With the setting enabled, the app hides the password form and starts SSO automatically if there is only one provider. The API rejects password sign-in, `CreateUser` requests, and password changes, including administrator resets. Existing sessions, personal access tokens, and stored password hashes remain valid.
+
+If you lose access, use [declarative configuration](/docs/configuration/declarative-configuration#sso-only-deployment) to repair the provider or linked identity, or to re-enable password sign-in.
 
 ## OAuth2 and SSO
 
@@ -89,7 +87,7 @@ Changing the provider UID or the `fieldMapping.identifier` value after users hav
 
 Use `identifierFilter` to restrict who can sign in. For example, a filter can allow only users from a specific email domain. Test the regex carefully; a bad filter can block every SSO user.
 
-Memos only reads string fields from the user info response. If your provider returns nested objects or non-string values for a field, adjust the provider configuration or expose a flat string claim.
+Memos reads string fields from the user info response. From 26.12.0-rc.2, a mapping such as `profile.name` can read the `name` field inside `profile`. An exact top-level key named `profile.name` takes precedence.
 
 ### GitHub
 
@@ -151,8 +149,8 @@ Google `email` works well for many private deployments, especially when combined
 2. Add the identity provider in Memos and save the client ID, client secret, endpoints, scopes, and field mappings.
 3. Test SSO sign-in with a non-admin account.
 4. Confirm first-time SSO behavior matches your registration policy.
-5. Keep admin password access available as a recovery path.
-6. Disable password authentication for regular users only after SSO is working.
+5. Link an admin account and test that account in a separate browser session.
+6. Review [recovery options](#disable-password-authentication) before disabling password authentication.
 
 ## Linked identities
 

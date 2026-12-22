@@ -14,6 +14,8 @@ Webhooks are dispatched on:
 - Memo deleted
 - Memo comment created
 
+From 26.12.0-rc.2, when an administrator changes another author’s memo, Memos checks the author’s read access before sending update or deletion events. If the author cannot read the memo, Memos skips delivery.
+
 ## Payload
 
 Memos sends a JSON payload containing `activityType`, `creator`, and the affected `memo`. Starting in 26.11.2, read `memo.parent` on a comment-created event to identify the conversation. Earlier releases included the parent in `memo.relations`.

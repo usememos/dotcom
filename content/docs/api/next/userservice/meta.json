@@ -30,6 +30,7 @@
     "ListUserWebhooks",
     "ListUsers",
     "ReorderMemoViews",
+    "ReorderSpaces",
     "UpdateMemoView",
     "UpdateUser",
     "UpdateUserNotification",

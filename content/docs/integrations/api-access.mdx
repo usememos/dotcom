@@ -15,7 +15,7 @@ Tokens are scoped to your user: API calls made with a token can do what your use
 
 ## Call the API
 
-Pass the token in the `Authorization` header. Memos 26.10 and later calendar releases use `/api`, as does the Latest API on `main`:
+Pass the token in the `Authorization` header. Memos 26.10 and later calendar releases use `/api`.
 
 ```bash
 curl -H "Authorization: Bearer memos_pat_..." \
@@ -24,13 +24,30 @@ curl -H "Authorization: Bearer memos_pat_..." \
 
 Memos 0.30 and 0.31 use `/api/v1` instead. Select the [API reference for your instance version](/docs/api) before using an endpoint in an integration.
 
-When moving a client from 0.31 to a calendar release, follow the [26.10 migration checklist](#2610-client-migration), the [26.11 changes](#2611-client-migration), and the [26.12 changes](#2612-client-migration) if you test the release candidate. The Latest API reference tracks `main` and may include later changes.
+When moving a client from 0.31 to a calendar release, follow the [26.10 migration checklist](#2610-client-migration), the [26.11 changes](#2611-client-migration), and the [26.12 changes](#2612-client-migration) if you test the release candidate. The Unreleased API reference tracks `main` and may include later changes.
 
 For browser-based integrations, bearer-token requests may be sent cross-origin. Cookie authentication remains same-origin; do not build third-party API clients around a user's browser session cookie.
 
 ## 26.12 client migration
 
-26.12.0-rc.1 is a release candidate. Its API is the [Unreleased reference](/docs/api/next), which uses the [26.12.0-rc.1 OpenAPI specification](https://github.com/usememos/memos/blob/26.12.0-rc.1/proto/gen/openapi.yaml).
+For the exact release candidate schema, use the [26.12.0-rc.2 OpenAPI specification](https://github.com/usememos/memos/blob/26.12.0-rc.2/proto/gen/openapi.yaml). The [Unreleased reference](/docs/api/next) follows `main` and may change after rc.2.
+
+### Changes in rc.2
+
+| Area | What clients need to handle |
+| --- | --- |
+| Password authentication | With `disallowPasswordAuth` enabled, password sign-in, `CreateUser` (including setup), and password updates return `PERMISSION_DENIED` for all users, including admins. [Check SSO access](/docs/configuration/authentication#disable-password-authentication) before upgrading. |
+| Memo size | REST creates and updates that exceed the content byte limit return HTTP 413 instead of 429. Check `QUOTA_EXCEEDED` and `MEMO_CONTENT_BYTES` and shorten the content before retrying. |
+| Space permissions | [Space admins](/docs/usage/spaces#roles-and-authorship) can manage other authors’ active, non-private memos and comments in their space. When an admin of the space archives another author’s memo or makes it private, `UpdateMemo` returns only the memo name. |
+| Identity providers | `UpdateIdentityProvider` rejects update mask paths other than `title`, `identifier_filter`, and `config` with `INVALID_ARGUMENT`. |
+| Notifications | Update and delete require a positive 32-bit notification ID. Other values return `INVALID_ARGUMENT`. |
+| Personal access tokens | `CreatePersonalAccessToken` rejects negative `expires_in_days` and expiration dates after year 9999. Zero means no expiration. |
+| Attachments | Instance admins can delete another user’s attachment with `DeleteAttachment`. Other callers who did not upload it receive `PERMISSION_DENIED` instead of `NOT_FOUND`. |
+| Rate limits | Batch attachment deletions and batch instance setting reads count each item toward the request limit. |
+
+[Reorder Spaces](/docs/api/next/userservice/ReorderSpaces) (`POST /api/users/{user}/spaces:reorder`) sets the caller’s personal order for `ListSpaces`. Send each active membership’s space name exactly once in `names`, in the desired order. Exclude pending invitations.
+
+### Changes in rc.1
 
 | Area | Change in 26.12.0-rc.1 |
 | --- | --- |

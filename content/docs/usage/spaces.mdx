@@ -3,7 +3,7 @@ title: Spaces
 description: Collaborate in Spaces while keeping each memo's author, placement, and visibility independent.
 ---
 
-Spaces bring members and memos together inside one Memos instance. Each memo still belongs to its author. A Space provides a shared place to contribute and browse; it does not grant shared editing rights.
+Spaces bring members and memos together inside one Memos instance. Each memo still belongs to its author. Joining a space as a regular member lets you contribute and browse. [Admin permissions](#roles-and-authorship) change in 26.12.0-rc.2.
 
 ## Create or join a Space
 
@@ -11,7 +11,7 @@ Spaces bring members and memos together inside one Memos instance. Each memo sti
 2. Enter a name and an optional description. Memos generates a stable ID, or you can supply a custom ID during creation.
 3. Open **Settings → Spaces** to manage the Space. Its creator becomes the first Space admin.
 4. In the members section, invite an existing user and choose the **User** or **Admin** role.
-5. The invited user opens **Inbox** and chooses **Accept** or **Decline** on the invitation. Invitations are also available in **Settings → Spaces**. After accepting, choose **Open space** or select it from the places menu.
+5. The invited user opens **Inbox** and chooses **Accept** or **Decline** on the invitation. Invitations are also available in **Settings → Spaces**. After accepting, select the space from the places menu.
 
 An invitation grants no access until accepted. It is an invitation to an existing account on the instance, not an email invitation or an account registration link.
 
@@ -59,6 +59,8 @@ Existing reactions stay with the memo. Comments and linked memos keep their own 
 
 The sidebar title names where you are. From 26.11.3, its menu lists **Home** (your own memos), **Explore** (every memo you can read), and each Space you belong to. Select a Space to scope browsing, new memo creation, statistics, filters, and attachments to that Space. Choose **Home** or **Explore** to leave the Space and browse across the memos available to you.
 
+From 26.12.0-rc.2, open **Settings → Spaces → Reorder**, use the up and down arrows, then choose **Save**. The sidebar follows your order across devices. Other members keep their own order.
+
 A Space has one timeline at `/spaces/{id}`. It shows every member's readable memos, newest first, and is never narrowed to one creator. The separate `/spaces/{id}/explore` page is removed; update saved links to `/spaces/{id}`.
 
 In 26.10, switching between Timeline, [Calendar](/docs/usage/memos#calendar), [Map](/docs/usage/memos#map), and Attachments preserves both the creator and Space selection; Calendar and Map can show readable memos from several creators.
@@ -76,9 +78,17 @@ Archived, Inbox, user profiles, and Settings remain global. Selecting a Space do
 | Space User | Browse readable Space memos and contribute their own memos, comments, and reactions |
 | Space Admin | The same participation rights, plus Space metadata, invitations, member roles, member removal, and Space deletion |
 
-Apart from active instance administrators, only a memo's author can edit its content or visibility and manage its attachments, references, and share links. For an assigned memo, these actions also require active membership. Reactions belong to the user who added them. Commenting or reacting to an assigned memo requires both read access and membership in its Space.
+In 26.11.3 and 26.12.0-rc.1, only authors and active instance admins can manage a memo. Authors generally need active membership to edit a memo assigned to a space.
 
-Active instance admins can read and manage individual memos without authorship or Space membership, but are not automatically Space members. Space admins govern the Space, but also cannot edit another author's memo. A Space must retain at least one active admin: promote another member before the last admin leaves, is removed, or is archived.
+**From 26.12.0-rc.2**, active space admins can also manage other authors’ active memos and comments in their space with `SPACE`, `PROTECTED`, or `PUBLIC` visibility. This applies to existing admins as soon as the instance upgrades.
+
+- Admins can edit content and visibility, move, archive, or delete the memo, and manage [share links](/docs/usage/sharing#share-links) where allowed.
+- The author stays the same. New mentions identify the editor as the sender. Attachment ownership and membership requirements still apply.
+- The space admin role gives no access to another author’s private or archived memos. If you make someone else’s memo private or archive it, you lose access through that role.
+
+Reactions belong to the user who added them. Commenting or reacting to an assigned memo requires both read access and membership in its Space.
+
+Active instance admins can read and manage individual memos without authorship or Space membership, but are not automatically Space members. A Space must retain at least one active admin: promote another member before the last admin leaves, is removed, or is archived.
 
 ## Leave or delete a Space
 

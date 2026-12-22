@@ -382,7 +382,7 @@ Every provider needs a unique `id`, a `title`, and a `type`. From 26.11.3, the t
 | `OPENAI` | `https://api.openai.com/v1` | Required | Text generation, transcription |
 | `GEMINI` | `https://generativelanguage.googleapis.com/v1beta` | Required | Text generation, transcription |
 | `ANTHROPIC` | `https://api.anthropic.com` | Required | Text generation |
-| `DEEPSEEK` | `https://api.deepseek.com` | Required | Text generation |
+| `DEEPSEEK` | `https://api.deepseek.com` | Required | Text generation, transcription from 26.12.0-rc.2 |
 | `OPENROUTER` | `https://openrouter.ai/api/v1` | Required | Text generation, transcription |
 | `OLLAMA` | `http://localhost:11434/v1` | Optional | Text generation |
 | `OPENAI_COMPATIBLE` | None; `endpoint` is required | Optional | Text generation, transcription |
@@ -391,6 +391,8 @@ Every provider needs a unique `id`, a `title`, and a `type`. From 26.11.3, the t
 Leave `endpoint` empty to use the type's default. A custom endpoint must be an `http` or `https` URL that answers without redirecting. The address is resolved on the Memos server, so `localhost` means the server or container that runs Memos.
 
 `transcription` turns on speech to text, and `textGeneration` turns on tag suggestions. Each needs a `providerId` that names a provider in the same setting and a `model`. Omit a capability to turn it off. A capability cannot use a provider type that does not serve it.
+
+From 26.12.0-rc.2, DeepSeek transcription uses `"model": "asr"`. Omit `language` and `prompt` for this provider.
 
 From 26.12.0-rc.1, an `embedding` capability turns on [AI search](/docs/admin/instance-settings#ai-search). Like the others, it needs a `providerId` and a `model`:
 
@@ -526,7 +528,7 @@ Once applied, a `removed` entry has no further effect and can be deleted from th
 
 While a resource is managed, the app refuses changes to its managed fields:
 
-- Settings pages show **Managed by configuration** with the source file and disable managed controls. Fields released by `ignoreChanges`, and passwords, stay editable.
+- Settings pages show **Managed by configuration** with the source file and disable managed controls. Fields released by `ignoreChanges` stay editable. You can change passwords in the app when password sign-in is enabled.
 - **Settings › Configuration** lists the managed resources, their files and fields, and the last apply.
 - An API write that would change a managed field fails with `FAILED_PRECONDITION` and reason `MANAGED_BY_CONFIGURATION`, naming the resource, file, and fields. Edit the file and apply it instead.
 - Administrators can read the same status from [`GET /api/instance/configuration`](/docs/api/latest/instanceservice/GetConfigurationStatus). It returns resource names, files, and field paths, never values.
@@ -546,7 +548,19 @@ Declare an [identity provider](#identity-providers) and, in the same configurati
 }
 ```
 
-Keep `disallowUserRegistration` set to `false` if first-time SSO users should be created automatically. A plan that disables password sign-in for regular users without leaving an identity provider fails before anything is written. Administrators can still use password sign-in for recovery.
+Keep `disallowUserRegistration` set to `false` if first-time SSO users should be created automatically. The planner checks that an identity provider remains configured. It cannot verify that an administrator can sign in.
+
+**From 26.12.0-rc.2**, password sign-in restrictions also apply to administrators. Before upgrading, [test admin access through SSO](/docs/configuration/authentication#disable-password-authentication). For a new SSO-only installation, the web setup form cannot create a password account. Declare the administrator in `users` and link that user to the provider in `linkedIdentities`. For example, add this entry alongside the declarations for `users/admin` and `identity-providers/company-sso`.
+
+```json
+{
+  "linkedIdentities": [
+    { "name": "users/admin/linkedIdentities/company-sso", "externalUid": "${env:ADMIN_SSO_SUBJECT}" }
+  ]
+}
+```
+
+Set `ADMIN_SSO_SUBJECT` to the value the provider returns for the configured identifier field. To recover access, correct the provider or binding in the instance’s configuration, or set `disallowPasswordAuth` to `false` and make sure the administrator has a known password. Review the changes with `memos config plan`, run `memos config apply`, then refresh the sign-in page. You can still provision a password through configuration while password sign-in is disabled.
 
 ## Kubernetes
 

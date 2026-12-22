@@ -29,6 +29,8 @@ Markup lets you sketch an idea in a memo or add a note directly to an image. A f
 
 Drawings stay editable in Memos. When you mark up a photo or screenshot, the original and the annotated copy stay together in the memo.
 
+From 26.12.0-rc.2, use **Highlighter** to mark a passage and **Note** to place text on the drawing. Older drawings open as before. Saving one converts it to format 3. A client that cannot edit a newer format can still display the picture.
+
 ## Inline images and drafts
 
 Images can be inserted at the cursor through upload, paste, drag and drop, or selection from existing attachments. They become Markdown images in the memo body. Other files remain attachments you can open from the memo.
@@ -58,7 +60,7 @@ If an admin has chosen a transcription provider and model under [**Settings → 
 - in 26.10, open the memo editor and transcribe an existing audio attachment; the transcript is inserted into the draft for you to review and save, preserving the existing text and original audio
 - providers are bring-your-own-key, so transcription uses the instance's own AI account; from 26.11.3, OpenAI, Gemini, OpenRouter, and OpenAI-compatible providers can transcribe
 
-This is useful for voice notes and recorded snippets you want to search later as plain text.
+From 26.12.0-rc.2, you can also transcribe with DeepSeek. For file-based setup, see [AI providers](/docs/configuration/declarative-configuration#ai-providers).
 
 ## The attachment library
 

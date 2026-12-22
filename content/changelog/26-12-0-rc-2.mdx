@@ -1,0 +1,45 @@
+---
+title: Release 26.12.0-rc.2
+description: Set a memo’s date, organize several memos at once, and put your spaces in order. This release candidate also changes administrator sign-in and space permissions.
+image_description: Batch actions, space ordering, and new drawing tools.
+date: "2026-12-22"
+breaking: true
+---
+
+**Before upgrading**, check that an administrator can sign in through SSO if you’ve disabled password sign-in. Review who administers each space, too. Those admins can now edit and delete other people’s shared memos in that space.
+
+To try the second 26.12 release candidate, back up your instance and pin `neosmemo/memos:26.12.0-rc.2`. The `stable` tag still points to 26.11.3. See the [upgrade guide](/docs/operations/upgrade#upgrading-to-2612) for migration and recovery steps.
+
+## What’s new since rc.1
+
+### Writing and drawing
+
+- **Set the date** — To add a journal entry for yesterday, select the time in the composer and choose yesterday’s date. The memo appears on that day in the [calendar](/docs/usage/memos#calendar).
+- **Keep your editing preference** — Choose **Edit in focus mode** in Preferences. Pressing Escape or clicking outside the editor leaves that preference alone.
+- **Mark up images** — Use the [Highlighter](/docs/usage/attachments#drawings-and-image-annotations) to draw attention to part of a screenshot and **Note** to explain it.
+- **Suggest tags** — You can now ask for [AI tag suggestions](/docs/usage/tags#tag-suggestions-with-ai) while editing an existing memo.
+
+### Organizing your timeline
+
+- **Select several memos** — Open a memo’s menu and choose **Select** to [archive or delete several memos](/docs/usage/search-archive#select-several-memos) together. In Archived, you can restore a selection.
+- **Order your spaces** — Open **Settings → Spaces → Reorder** and move the spaces you visit most to the top. Other members keep their own order.
+- **Check what’s on this device** — **Settings → Offline** shows how many memos and comments you can read offline, the space cached images use, and which items still need to sync.
+
+## Fixes and improvements
+
+- If the server saves a memo but its reply never arrives, retrying keeps a single copy. When two people edit a memo, saving one field preserves changes the other person made to different fields.
+- [Tag blur rules](/docs/usage/tags#personal-tag-appearance) now cover attachments and comment previews. The map hides locations for blurred memos.
+- Sharing a memo as an image in Safari now includes the text. Exports also keep pictures loaded from local blob URLs.
+- Repeating an import into another account avoids duplicate memos. Imports also handle comments on archived memos and older attachment filenames.
+- The [inbox](/docs/usage/inbox) offers a retry when notifications fail to load. Dates and numbers follow your app language, and Belarusian is available.
+
+If you’re coming from 26.11.3, this release also includes [offline writing](/docs/usage/memos#offline-mode) and [AI search](/docs/usage/search-archive#ai-search) from [rc.1](/changelog/26-12-0-rc-1). AI search is off by default. When you enable it, Memos sends up to 2,000 characters from each memo, including private memos, to the selected embedding provider.
+
+## Upgrade notes
+
+- **Administrator access** — Disabling password sign-in now affects everyone. The `/auth/admin` page is gone. Check [SSO setup and recovery](/docs/configuration/authentication#disable-password-authentication) before you update.
+- **Space roles** — Existing [space admins](/docs/usage/spaces#roles-and-authorship) can manage active memos and comments with `SPACE`, `PROTECTED`, or `PUBLIC` visibility in their space. The author keeps ownership. This role grants no access to private memos.
+- **Database and drawings** — The first start adds a space ordering column. Upgrades from 26.11.3 also add the embedding table. Saving an older drawing converts it to format 3.
+- **Integrations** — REST clients now receive HTTP 413 when a memo exceeds the content size limit. See the [client migration guide](/docs/integrations/api-access#2612-client-migration) for permission changes, request validation, and the new space ordering endpoint.
+
+[Report a regression](https://github.com/usememos/memos/issues) · [Changes since rc.1](https://github.com/usememos/memos/compare/26.12.0-rc.1...26.12.0-rc.2) · [Full changelog since 26.11.3](https://github.com/usememos/memos/compare/26.11.3...26.12.0-rc.2)

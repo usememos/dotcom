@@ -27,7 +27,7 @@ Open a memo's detail page and use the **Share** section in the sidebar to create
 - The token exposes only the selected memo, its attachments, and its reactions. It does not expose the surrounding parent memo, comments, or relation graph.
 - Revoke a link at any time to immediately stop access.
 
-Only the memo's author can manage its share links; assigned memos also require active Space membership. The API can share a comment independently, exposing that comment alone rather than the parent or discussion.
+Authors can manage share links for their own memos and need active membership for assigned memos. Instance admins can also manage links. From 26.12.0-rc.2, [space admins](/docs/usage/spaces#roles-and-authorship) can manage links for active `PROTECTED` and `PUBLIC` memos in their space. The API can share a comment independently, exposing that comment alone rather than the parent or discussion.
 
 `SPACE` memos cannot have share links. Revoke active links before changing a memo's visibility to `SPACE`. An existing share link is a separate grant of access, so switching the instance to private mode does not revoke it.
 

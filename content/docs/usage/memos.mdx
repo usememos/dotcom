@@ -22,7 +22,7 @@ Right-click a memo card to open its More menu at the pointer. Links, images, and
 
 Selecting a Space scopes browsing and memo creation to that Space. A memo written in a Space starts with the Space audience. Check placement and visibility before saving; assigning an existing memo does not change its audience. Existing memos remain Unassigned after upgrading. See [Spaces](/docs/usage/spaces) for scope and membership rules.
 
-Authors can edit their own memos; editing an assigned memo also requires active membership in its Space. Active instance administrators can read and manage individual memos without authorship or Space membership. Space admin roles do not grant editing rights to another author's content.
+Authors can edit their own memos; editing an assigned memo also requires active membership in its Space. Active instance administrators can read and manage individual memos without authorship or Space membership. From 26.12.0-rc.2, [space admins](/docs/usage/spaces#roles-and-authorship) can manage other authors’ active, non-private memos and comments in the space.
 
 ## What the editor supports
 
@@ -41,6 +41,10 @@ Authors can edit their own memos; editing an assigned memo also requires active 
 - auto-saved drafts cached locally so content is not lost on page reload
 
 In 26.10, memos open in the rich editor by default. Turn on Markdown mode from the **＋** menu or under **Settings › Editor** to keep writing raw Markdown. New drafts offer optional tag, checklist, and visibility suggestions based on your current filters or selected View. Apply a suggestion to add it to the draft; it disappears once fulfilled. Choose the Space and visibility together in the audience menu, then save the memo.
+
+From 26.12.0-rc.2, select the time in the composer, choose a date and time, then select **Set time**. A new memo starts with the same creation and update time. Use **Reset to now** to undo the change before saving.
+
+To open existing memos in focus mode on this device, turn on **Settings → Preferences → Edit in focus mode**. Entering focus mode or using the minimize button while editing also changes this preference. Pressing Escape or clicking outside the editor leaves it unchanged.
 
 ## Browsing your memos
 
@@ -62,7 +66,7 @@ left off.
 
 ### Calendar
 
-Open **Calendar** from the sidebar to revisit a day's notes or review a month. The month picker marks months that contain memos, so you can spot earlier entries. Open it from the month heading and use the arrow keys to navigate months and years. The previous and next controls move one month at a time. **Today** returns to the current month.
+Open **Calendar** from the sidebar to revisit a day's notes or review a month. The month picker marks months that contain memos, so you can spot earlier entries. Open it from the month heading and use the arrow keys to navigate months and years. From 26.12.0-rc.1, the picker shows all twelve months together, with activity for each day. The previous and next controls in the calendar move one month at a time. **Today** returns to the current month.
 
 Select a day to read its memos in a panel on desktop or below the grid on mobile. From 26.11.3, the month grid lists every memo of a day, one row each, and ends with “+N more” when a day holds more than fit. The calendar uses your local time zone and the selected creation or update time setting, with creation time as the default.
 
@@ -96,7 +100,9 @@ From 26.12.0-rc.1, the web app keeps working when it cannot reach the server. Of
 
 While offline, the memo menu pauses Edit, Pin, Archive, and Delete, and search needs the server. The server stays the only source of truth; the device holds a copy of what you opened, not your whole library.
 
-Turn off **Offline reading** under **Settings › Preferences** to stop keeping the copy in that browser; turning it off deletes it. Signing out also removes the copy, and warns first if memos have not synced.
+In rc.1, **Offline reading** is under **Settings → Preferences**. From 26.12.0-rc.2, open **Settings → Offline** to see how many memos and comments this browser has saved, how much space images use, and what is waiting to sync.
+
+Turning off **Offline reading** deletes the reading copy. Unsent memos, comments, and their attachments stay on the device until they sync or you discard them. Signing out clears local data, including unsent items, after a warning.
 
 When Memos was updated on the server, a status row says so and reloads the app when pressed. The page never reloads by itself.
 

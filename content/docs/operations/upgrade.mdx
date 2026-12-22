@@ -25,13 +25,23 @@ debugging an integration against the current API reference.
 
 ## Upgrading to 26.12
 
-**26.12.0-rc.1 is a release candidate.** Back up before upgrading and pin `neosmemo/memos:26.12.0-rc.1` to test it. It does not update the `26.12` or `stable` container tags. Read the [release changelog](/changelog/26-12-0-rc-1).
+**26.12.0-rc.2 is a release candidate.** To test it, back up your instance and pin `neosmemo/memos:26.12.0-rc.2`. The `26.12` and `stable` container tags are unchanged. Read the [release notes](/changelog/26-12-0-rc-2).
 
-Installations on 26.10.0 or any 26.11 release can upgrade directly. Older installations must follow the [required upgrade path](#required-upgrade-path) first.
+You can upgrade directly from 26.10.0, any 26.11 release, or 26.12.0-rc.1. For older installations, follow the [required upgrade path](#required-upgrade-path) first.
+
+### Before starting rc.2
+
+1. **Test administrator sign-in.** If `disallowPasswordAuth` is true, sign in through SSO in a separate browser session and confirm the account has admin access. From rc.2, administrators can no longer use `/auth/admin` or reset passwords through the app while password sign-in is disabled. If the test fails, [repair the SSO link or re-enable password sign-in](/docs/configuration/declarative-configuration#sso-only-deployment) before upgrading.
+2. **Review space admins.** Existing admins gain permission to edit, move, archive, and delete other people’s active, non-private memos and comments in their space. Check [roles and authorship](/docs/usage/spaces#roles-and-authorship) before granting that access.
+3. **Check integrations.** Review the [26.12 client migration](/docs/integrations/api-access#2612-client-migration), especially if your client retries HTTP 429 responses or edits other authors’ memos.
 
 ### Database migration
 
-26.12 adds the `memo_embedding` table on SQLite, MySQL, and PostgreSQL. The migration runs on first start. Back up the database before upgrading; downgrading after the migration is not supported.
+On first start, Memos adds the `memo_embedding` table for AI search and the `space_member.sort_order` column for personal space ordering. This applies to SQLite, MySQL, MariaDB, and PostgreSQL. Upgrading from rc.1 adds only the column. To roll back, restore your pre-upgrade backup.
+
+### Drawing compatibility
+
+Opening an older drawing leaves it unchanged. Saving it in rc.2 converts it to format 3. Upgrade older clients before editing converted drawings.
 
 ### Offline mode and HTTPS
 
@@ -46,7 +56,7 @@ Review each provider under **Settings → AI** after upgrading.
 - `ANTHROPIC` and `ANTHROPIC_COMPATIBLE` endpoints drop a trailing `/v1`.
 - An endpoint with a query or fragment is refused by `UpdateInstanceSetting`, and [configuration files](/docs/configuration/declarative-configuration#ai-providers) that set one are rejected. Remove the query or fragment before upgrading.
 
-AI search is off after upgrading. To turn it on, see [AI search](/docs/admin/instance-settings#ai-search). API clients follow the [26.12 client migration](/docs/integrations/api-access#2612-client-migration).
+AI search is off by default. To turn it on, see [AI search](/docs/admin/instance-settings#ai-search).
 
 ## Upgrading to 26.11
 
@@ -226,7 +236,7 @@ See the [Binary guide](/docs/deploy/binary) for service setup.
 
 `neosmemo/memos:stable` tracks the latest stable release, which is convenient but upgrades implicitly on every pull. For production, pin a specific version tag (for example `neosmemo/memos:26.11.3`) and upgrade deliberately.
 
-From 26.10 onward, release tags use calendar versions in the form `YY.MM.N` without a `v` prefix: `26.10.0` is the first release of a month and `26.10.1` is a patch. Stable releases publish the exact-version tag, the monthly-series tag (`26.10`), and `stable`. Release candidates add `-rc.K` and publish only their exact tag, such as `26.12.0-rc.1`.
+From 26.10 onward, release tags use calendar versions in the form `YY.MM.N` without a `v` prefix: `26.10.0` is the first release of a month and `26.10.1` is a patch. Stable releases publish the exact-version tag, the monthly-series tag (`26.10`), and `stable`. Release candidates add `-rc.K` and publish only their exact tag, such as `26.12.0-rc.2`.
 
 ## Verify after upgrading
 

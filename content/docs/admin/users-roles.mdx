@@ -9,7 +9,9 @@ Memos has two instance roles: **Admin** and **User**. The first account created 
 
 Each [Space](/docs/usage/spaces) has its own accepted **Admin** and **User** memberships. Instance roles and Space roles are independent: an instance User can create and administer a Space, while an instance Admin has no automatic membership in another user's Space.
 
-Space admins manage the Space's metadata, invitations, and members. A Space admin role does not grant editing rights to another author's memos. Active instance administrators can read and manage individual memos, including private and Space-only memos, without being the author or a Space member. Collection listings still filter by audience; instance administrators do not automatically join Spaces.
+Space admins manage the Space's metadata, invitations, and members. In 26.11.3, that role grants no editing rights over other people’s memos. From 26.12.0-rc.2, it also allows [managing active, non-private memos and comments](/docs/usage/spaces#roles-and-authorship) in that space.
+
+Active instance administrators can read and manage individual memos, including private and Space-only memos, without being the author or a Space member. Collection listings still filter by audience; instance administrators do not automatically join Spaces.
 
 ## Usernames
 

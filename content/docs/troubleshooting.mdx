@@ -47,6 +47,10 @@ In 0.31, inspect the effective `ACCESS` setting and whether [declarative configu
 
 This is expected. Access tokens are tied to the account password, and tokens issued before the upgrade expire. Browser sessions renew silently; API clients that hold access tokens must refresh or sign in again. Personal access tokens keep working. A password change or administrator reset also signs the account out on other devices.
 
+## An administrator cannot sign in after upgrading to 26.12.0-rc.2
+
+If password sign-in is disabled, `/auth/admin` is no longer available. Use a linked SSO identity or [restore administrator access through configuration](/docs/configuration/declarative-configuration#sso-only-deployment).
+
 ## Sign-in fails after upgrading to 0.31
 
 Check the exact stored username, including capitalization. Username lookup and password sign-in are case-sensitive.
@@ -57,7 +61,7 @@ Existing tag indexes are not rebuilt automatically for 0.31's grammar. Save the 
 
 ## An integration returns permission or file errors
 
-Check author identity and Space membership. Active instance administrators can read and manage individual memos without authorship or Space membership; Space admin roles do not grant that authority. For managed inline images, bind the attachment before or during the memo update, and use Memos file routes with the appropriate authentication or share token. See [API migration notes](/docs/integrations/api-access#031-client-migration).
+Check author identity and Space membership. Active instance administrators can read and manage individual memos without authorship or Space membership. From 26.12.0-rc.2, [space admins](/docs/usage/spaces#roles-and-authorship) can manage active, non-private memos and comments in their own space. For managed inline images, bind the attachment before or during the memo update, and use Memos file routes with the appropriate authentication or share token. See [API migration notes](/docs/integrations/api-access#031-client-migration).
 
 ## Still stuck?
 

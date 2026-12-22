@@ -28,11 +28,15 @@ Tags are recognized in ordinary text, including headings and list items. Code, l
 
 From 26.11.3, type `#` in the composer and choose **Suggest tags with AI** from the tag picker to get tags for your draft. Suggestions prefer the tags you already use, so your vocabulary stays consistent. They appear with the other suggestions under the draft. Select one to add it; nothing is added until you choose it.
 
+From 26.12.0-rc.2, you can also request suggestions while editing an existing top-level memo.
+
 The option appears when an administrator has chosen a text generation provider and model under [**Settings → AI**](/docs/admin/instance-settings#ai-providers). The draft is sent to that provider. Each user can request suggestions 20 times an hour.
 
 ## Personal tag appearance
 
 Open your user settings to assign a background color or content-blur rule to a tag. These rules are personal: each user controls how matching tags and memo content appear in their own account.
+
+From 26.12.0-rc.2, manage blur rules in **Settings → Tags → Blurred memos**. A rule also covers child tags. Matching content stays hidden in attachment and comment previews, and the map omits locations for blurred memos. Use the eye icon to reveal a memo. Blurring only changes your view and leaves [sharing permissions](/docs/usage/sharing) unchanged.
 
 Rules accept exact tag names or anchored regular-expression patterns. For example, `project/.*` applies to every tag under that prefix. Memos validates a pattern before saving it.
 
