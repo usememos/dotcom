@@ -1,6 +1,6 @@
 ---
 title: Release 26.12.0-rc.2
-description: Set a memo’s date, organize several memos at once, and put your spaces in order. This release candidate also changes administrator sign-in and space permissions.
+description: Archive, restore, or delete several memos at once, reorder your spaces, and mark up images. This release candidate also changes administrator sign-in and space permissions.
 image_description: Batch actions, space ordering, and new drawing tools.
 date: "2026-12-22"
 breaking: true
@@ -14,7 +14,6 @@ To try the second 26.12 release candidate, back up your instance and pin `neosme
 
 ### Writing and drawing
 
-- **Set the date** — To add a journal entry for yesterday, select the time in the composer and choose yesterday’s date. The memo appears on that day in the [calendar](/docs/usage/memos#calendar).
 - **Keep your editing preference** — Choose **Edit in focus mode** in Preferences. Pressing Escape or clicking outside the editor leaves that preference alone.
 - **Mark up images** — Use the [Highlighter](/docs/usage/attachments#drawings-and-image-annotations) to draw attention to part of a screenshot and **Note** to explain it.
 - **Suggest tags** — You can now ask for [AI tag suggestions](/docs/usage/tags#tag-suggestions-with-ai) while editing an existing memo.
@@ -27,6 +26,7 @@ To try the second 26.12 release candidate, back up your instance and pin `neosme
 
 ## Fixes and improvements
 
+- When writing a new memo in focus mode, select the timestamp to open the date and time picker without leaving the editor.
 - If the server saves a memo but its reply never arrives, retrying keeps a single copy. When two people edit a memo, saving one field preserves changes the other person made to different fields.
 - [Tag blur rules](/docs/usage/tags#personal-tag-appearance) now cover attachments and comment previews. The map hides locations for blurred memos.
 - Sharing a memo as an image in Safari now includes the text. Exports also keep pictures loaded from local blob URLs.
