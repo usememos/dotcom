@@ -1,0 +1,16 @@
+---
+title: NoctHost
+description: Deploy Memos on a dedicated European NVMe VPS on NoctHost with one-click Docker setup.
+---
+
+You can self-host Memos on [NoctHost](https://nocthost.com/apps/memos) using a preconfigured one-click VPS image with Docker Compose and automatic HTTPS, or deploy it manually on an Ubuntu 24.04 instance.
+
+## One-Click VPS Deployment
+
+1. Open the [Memos one-click page on NoctHost](https://nocthost.com/apps/memos) and select a region (Amsterdam, Frankfurt, or partner cloud regions) and plan (1 vCPU / 1 GB RAM is sufficient for personal use).
+2. Complete provisioning; the server boots with Docker, Caddy (automatic TLS), and persistent storage under `/var/opt/memos`.
+3. Point your domain's `A` / `AAAA` record to the server IP to enable HTTPS automatically.
+
+## Manual Docker Compose on NoctHost
+
+If you prefer a clean Ubuntu 24.04 instance, follow the standard [Docker Compose](/docs/deploy/docker-compose) guide after SSHing into your server.
