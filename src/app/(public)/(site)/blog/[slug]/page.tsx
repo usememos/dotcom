@@ -85,7 +85,9 @@ export default async function BlogPostPage({ params }: BlogPageProps) {
               </Link>
             </div>
             <BlogPostHeader title={data.title} description={data.description} publishedAt={data.published_at} tags={data.tags} />
-            {data.feature_image && <BlogPostHeroImage src={data.feature_image} alt={data.title} />}
+            {data.feature_image && (
+              <BlogPostHeroImage src={data.feature_image} fullSrc={data.feature_image_full} alt={data.feature_image_alt ?? data.title} />
+            )}
           </div>
         </div>
       </section>

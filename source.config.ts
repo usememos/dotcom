@@ -53,6 +53,8 @@ export const blog = defineDocs({
       image_description: imageDescriptionSchema,
       published_at: z.string(),
       feature_image: z.string().optional(),
+      feature_image_full: z.string().optional(),
+      feature_image_alt: z.string().optional(),
       tags: z.array(z.string()).optional(),
       category: z.string().optional(),
     }),
