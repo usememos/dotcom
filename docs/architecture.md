@@ -162,8 +162,10 @@ landing page and the account connection settings entry point.
   Caching is enabled, so eligible responses are served without invoking OpenNext.
   OpenNext's cache interceptor gives prerendered routes a long `s-maxage`; the
   marketing/docs routes also declare that policy explicitly in
-  `next.config.mjs`. Cache keys are Worker-version isolated, so each deployment
-  starts with a fresh cache and cannot serve output from the previous build.
+  `next.config.mjs`. Cache keys include the Worker version by default. During a
+  rollout, requests for HTML and its assets can still reach different builds.
+  If a stylesheet returns HTML, compare the Next.js build IDs of the page and
+  the error response, then check `Age` and `CF-Cache-Status` on the original URL.
   Tradeoff: OpenNext runs as one gateway entrypoint, so with caching on,
   `no-store` APIs and any future dynamic server-auth pages pay a cache-tier
   lookup before the Worker runs — no benefit for them, and Cloudflare's
