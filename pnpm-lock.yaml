@@ -5,7 +5,7 @@ settings:
   excludeLinksFromLockfile: false
 
 patchedDependencies:
-  '@opennextjs/aws@4.1.2': d459b6bf14bac38e1af6b39244ca3bb046b55d871f1bf75ee2418acce91ad7ab
+  '@opennextjs/aws@4.1.2': f575deaafdc9cfdd5626d381b58cac002e8a4d078885f0a948a73b5c10faf048
 
 importers:
 
@@ -6048,7 +6048,7 @@ snapshots:
     dependencies:
       gzip-size: 6.0.0
 
-  '@opennextjs/aws@4.1.2(patch_hash=d459b6bf14bac38e1af6b39244ca3bb046b55d871f1bf75ee2418acce91ad7ab)(next@16.3.3(@types/node@26.4.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(supports-color@10.2.2)':
+  '@opennextjs/aws@4.1.2(patch_hash=f575deaafdc9cfdd5626d381b58cac002e8a4d078885f0a948a73b5c10faf048)(next@16.3.3(@types/node@26.4.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(supports-color@10.2.2)':
     dependencies:
       '@ast-grep/napi': 0.40.5
       '@aws-sdk/client-cloudfront': 3.984.0
@@ -6075,7 +6075,7 @@ snapshots:
     dependencies:
       '@ast-grep/napi': 0.40.5
       '@dotenvx/dotenvx': 1.31.0
-      '@opennextjs/aws': 4.1.2(patch_hash=d459b6bf14bac38e1af6b39244ca3bb046b55d871f1bf75ee2418acce91ad7ab)(next@16.3.3(@types/node@26.4.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(supports-color@10.2.2)
+      '@opennextjs/aws': 4.1.2(patch_hash=f575deaafdc9cfdd5626d381b58cac002e8a4d078885f0a948a73b5c10faf048)(next@16.3.3(@types/node@26.4.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(supports-color@10.2.2)
       ci-info: 4.4.0
       cloudflare: 4.5.0
       comment-json: 4.6.2

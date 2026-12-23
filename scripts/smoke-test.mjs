@@ -1,3 +1,5 @@
+import { JSDOM } from "jsdom";
+
 const baseUrl = process.env.SMOKE_BASE_URL ?? "http://localhost:8788";
 
 const checks = [
@@ -122,17 +124,37 @@ const checks = [
   { path: "/og/home/image.png", type: "png", cacheControlIncludes: "max-age=86400", openNextCache: "HIT" },
   { path: "/og/blog/best-practices-to-write-tag/image.png", type: "png" },
   { path: "/og/blog/20k-github-stars-in-2-years/image.png", status: 404, type: "html" },
-  {
-    path: "/__smoke-test-missing-route__",
+  ...["/__smoke-test-missing-route__", "/_next/static/chunks/__smoke-missing__.css"].map((path) => ({
+    path,
     status: 404,
     type: "html",
-    cacheControlIncludes: "s-maxage=31536000",
+    cacheControlIncludes: "no-store",
     openNextCache: "HIT",
-  },
+  })),
 ];
 
 function buildUrl(path) {
   return new URL(path, baseUrl).toString();
+}
+
+async function checkHomepageAssets(html) {
+  const page = JSDOM.fragment(html);
+  for (const [selector, attribute, mime] of [
+    ['link[rel="stylesheet"][href^="/_next/static/"]', "href", /^text\/css\b/i],
+    ['script[src^="/_next/static/"]', "src", /^(text|application)\/javascript\b/i],
+  ]) {
+    const assets = page.querySelectorAll(selector);
+    if (!assets.length) throw new Error(`Homepage has no assets matching ${selector}`);
+    for (const asset of assets) {
+      const path = asset.getAttribute(attribute);
+      const response = await fetch(buildUrl(path), { redirect: "manual" });
+      const contentType = response.headers.get("content-type") ?? "";
+      if (response.status !== 200 || !mime.test(contentType) || !(await response.arrayBuffer()).byteLength) {
+        throw new Error(`${path} expected a nonempty ${mime} response, got ${response.status} ${contentType}`);
+      }
+    }
+    console.log(`OK ${assets.length} homepage assets matching ${selector}`);
+  }
 }
 
 async function readBody(response, type) {
@@ -208,4 +230,5 @@ for (const check of checks) {
   }
   assertCheck(check, response, body);
   console.log(`OK ${check.path}`);
+  if (check.path === "/") await checkHomepageAssets(body);
 }

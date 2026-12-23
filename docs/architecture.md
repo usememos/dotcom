@@ -169,18 +169,17 @@ landing page and the account connection settings entry point.
   lookup before the Worker runs — no benefit for them, and Cloudflare's
   per-entrypoint opt-out can't be applied to a single-entrypoint Worker. Watch
   dynamic-route latency after rollout.
-- **Unknown routes use the prerendered 404 cache.** Next 16 stores the App Router
+- **Unknown routes serve a prerendered 404 with `no-store`.** Next 16 stores the App Router
   not-found artifact at `/_not-found`, while `@opennextjs/aws` 4.1.2 still routes
   unknown URLs to `/404`. The pinned `@opennextjs/aws` patch aligns those paths so
-  cache interception returns a 404 without loading NextServer. The same patch
-  narrowly preserves the computed long-lived cache policy only for the immutable
-  build-time `/_not-found` artifact (`initialRevalidateSeconds: false`); OpenNext's
-  4.1.2 safety override continues to make transient or revalidating 404s and all
-  500s `no-store`. OpenNext already handles the separate root `/` versus `/index`
-  cache-key mismatch upstream, so do not restore that older local patch. The smoke
-  test verifies the 404 status,
-  long-lived cache header, and `x-opennext-cache: HIT`; keep the remaining patch
-  until the upstream adapter handles the Next 16 not-found cache key.
+  cache interception returns a 404 without loading NextServer. Keep OpenNext's
+  default `no-store` policy for 404s and 500s. A missing static asset can reach
+  the same 404 page during a deployment. Caching that response at the asset URL
+  can keep a valid stylesheet or script unavailable after the file is present.
+  Smoke tests check `no-store` and `x-opennext-cache: HIT` on missing routes and
+  assets, and verify that the homepage's stylesheets and scripts load.
+  Keep the patch until the adapter handles the Next 16 not-found cache key.
+  OpenNext already handles the separate root `/` versus `/index` mismatch upstream.
 - **Known browser probe paths are real assets.** The root Apple Web Clip filenames
   live in `public/` and receive immutable asset headers. Cloudflare serves them
   before the Worker, avoiding a 404 invocation for legacy clients and crawlers.
