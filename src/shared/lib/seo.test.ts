@@ -31,6 +31,7 @@ describe("seo", () => {
       "Changelog",
       "Blog",
       "API Reference",
+      "Memos Store",
     ]);
     expect(SITE_NAV_LINKS.some((item) => item.href === "/pricing")).toBe(false);
   });
@@ -45,12 +46,13 @@ describe("seo", () => {
     }
   });
 
-  it("ranks Changelog above Blog in Resources", () => {
+  it("ranks Changelog above Blog and puts the external store last in Resources", () => {
     const resources = SITE_NAV_ITEMS.find((item) => item.name === "Resources");
-    const names = resources && "items" in resources ? resources.items.map((item) => item.name) : [];
+    const names = resources?.items.map((item) => item.name) ?? [];
 
     expect(names.indexOf("Changelog")).toBeLessThan(names.indexOf("Blog"));
     expect(names).toContain("API Reference");
+    expect(resources?.items.at(-1)).toMatchObject({ name: "Memos Store", href: "https://store.usememos.com/", external: true });
   });
 
   it("keeps the live demo out of the crawlable navigation links", () => {
@@ -65,6 +67,7 @@ describe("seo", () => {
     expect(jsonLd.numberOfItems).toBe(jsonLd.itemListElement.length);
     expect(names).toContain("Installation");
     expect(names).not.toContain("Demo");
+    expect(names).not.toContain("Memos Store");
     expect(jsonLd.itemListElement.find((item) => item.name === "All Features")).toMatchObject({
       description: "Writing, finding, and sharing your memos",
       url: "https://usememos.com/features",

@@ -14,13 +14,14 @@ import {
   PuzzleIcon,
   ScaleIcon,
   ShieldCheckIcon,
+  ShoppingBagIcon,
   SparklesIcon,
 } from "lucide-react";
 import Link from "next/link";
 import type { ComponentType, SVGProps } from "react";
 import { FEATURES } from "@/features/marketing/data/features";
 import { BRAND_DESCRIPTION } from "@/shared/lib/branding";
-import { GITHUB_REPO_URL } from "@/shared/lib/seo";
+import { GITHUB_REPO_URL, STORE_URL } from "@/shared/lib/seo";
 import { GithubIcon } from "@/shared/ui/github-icon";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
 
@@ -111,6 +112,7 @@ const FOOTER_COLUMNS: FooterColumn[] = [
       { href: "https://discord.gg/tfPJa4UmAv", label: "Discord", icon: MessageCircleIcon, external: true },
       { href: "https://x.com/usememos", label: "X / Twitter", icon: TwitterIcon, external: true },
       { href: "/sponsors", label: "Sponsors", icon: HeartIcon },
+      { href: STORE_URL, label: "Memos Store", icon: ShoppingBagIcon, external: true },
       { href: "https://github.com/usememos/memos/issues", label: "Report an Issue", icon: FileTextIcon, external: true },
     ],
   },

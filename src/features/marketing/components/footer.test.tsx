@@ -13,6 +13,17 @@ describe("Footer", () => {
     expect(screen.getByTestId("theme-toggle")).toBeInTheDocument();
   });
 
+  it("links to the Memos Store from Community after Sponsors", () => {
+    render(<Footer />);
+
+    const community = screen.getByRole("heading", { name: "Community" }).parentElement as HTMLElement;
+    const store = within(community).getByRole("link", { name: "Memos Store" });
+    expect(within(community).getByRole("link", { name: "Sponsors" })).toAppearBefore(store);
+    expect(store).toHaveAttribute("href", "https://store.usememos.com/");
+    expect(store).toHaveAttribute("target", "_blank");
+    expect(store).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
   it("places the API reference in Resources", () => {
     render(<Footer />);
 

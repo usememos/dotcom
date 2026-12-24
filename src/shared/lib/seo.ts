@@ -4,6 +4,7 @@ import { BRAND_TITLE } from "./branding";
 export const BASE_URL = "https://usememos.com";
 export const SITE_NAME = "Memos";
 export const GITHUB_REPO_URL = "https://github.com/usememos/memos";
+export const STORE_URL = "https://store.usememos.com/";
 export const DEFAULT_OG_IMAGE = `${BASE_URL}/og/home/image.png`;
 export const DEFAULT_OG_IMAGE_ALT = BRAND_TITLE;
 
@@ -52,6 +53,7 @@ export const SITE_NAV_ITEMS = [
       { name: "Changelog", href: "/changelog", description: "Follow new Memos releases and improvements" },
       { name: "Blog", href: "/blog", description: "Read Memos guides and project updates" },
       { name: "API Reference", href: "/docs/api", description: "Build integrations with the Memos API" },
+      { name: "Memos Store", href: STORE_URL, description: "Hoodies, mugs, stickers, and more", external: true },
     ],
   },
 ] as const satisfies readonly (SiteNavGroup | SiteNavLink)[];
