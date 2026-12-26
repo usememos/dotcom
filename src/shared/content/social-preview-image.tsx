@@ -65,9 +65,10 @@ function truncateText(value: string, maxLength: number): string {
 
 export function SocialPreviewImage({ preview, artwork }: { preview: SocialPreviewCopy; artwork: RenderedArtwork }) {
   const title = truncateText(preview.title, 100);
-  const titleSize = title.length > 80 ? 52 : title.length > 55 ? 62 : 76;
-  const imageDescription = preview.section === "Blog" || preview.section === "Changelog" ? preview.imageDescription?.trim() : undefined;
   const panel = artwork.layout === "panel";
+  // Band cards have less height above the horizon, so they step down to the smallest size sooner.
+  const titleSize = title.length > (panel ? 80 : 70) ? 52 : title.length > 55 ? 62 : 76;
+  const imageDescription = preview.section === "Blog" || preview.section === "Changelog" ? preview.imageDescription?.trim() : undefined;
 
   return (
     <div
@@ -91,10 +92,12 @@ export function SocialPreviewImage({ preview, artwork }: { preview: SocialPrevie
         style={{
           display: "flex",
           position: "absolute",
-          top: panel ? 50 : 152,
+          top: panel ? 50 : 148,
           left: 72,
-          width: 650,
-          height: panel ? 450 : 358,
+          // Band artwork leaves more room beside the text and less below it, so its titles run
+          // wider: four lines at 62px and a two-line summary must clear the horizon.
+          width: panel ? 650 : 680,
+          height: panel ? 450 : 368,
           flexDirection: "column",
           overflow: "hidden",
         }}
@@ -104,7 +107,7 @@ export function SocialPreviewImage({ preview, artwork }: { preview: SocialPrevie
         <div
           style={{
             display: "block",
-            width: titleSize === 62 ? 600 : 650,
+            width: panel ? (titleSize === 62 ? 600 : 650) : 680,
             fontSize: titleSize,
             lineHeight: 1.06,
             fontWeight: 400,

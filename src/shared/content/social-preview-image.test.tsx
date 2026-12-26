@@ -80,8 +80,18 @@ describe("social preview artwork", () => {
     expect(panelHtml).toContain("flex-grow:55");
     const bandHtml = renderToStaticMarkup(<SocialPreviewImage preview={preview} artwork={band} />);
     expect(bandHtml).toContain("left:62px;top:46px");
-    expect(bandHtml).toContain("top:152px;left:72px;width:650px;height:358px");
+    expect(bandHtml).toContain("top:148px;left:72px;width:680px;height:368px");
     expect(bandHtml).not.toContain("flex-grow");
+  });
+
+  it("steps band titles down a size sooner so a summary clears the horizon", () => {
+    const preview = { title: "A".repeat(75), description };
+    expect(renderToStaticMarkup(<SocialPreviewImage preview={preview} artwork={panel} />)).toContain("font-size:62px");
+    expect(renderToStaticMarkup(<SocialPreviewImage preview={preview} artwork={band} />)).toContain("font-size:52px");
+    const real = { title: "Declarative Configuration: Plan and Apply Your Instance as Code", description };
+    const bandHtml = renderToStaticMarkup(<SocialPreviewImage preview={real} artwork={band} />);
+    expect(bandHtml).toContain("font-size:62px");
+    expect(bandHtml).toContain("width:680px;font-size:62px");
   });
 
   it("bounds long copy and escapes content", () => {
