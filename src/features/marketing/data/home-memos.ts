@@ -1,8 +1,8 @@
 /**
  * One person's week in Memos, written the way the product is used: short memos with #tags typed
- * inline and no title field (a Markdown heading is optional). The weekly review, Deep Work note,
- * SQLite bookmark, and git tip follow Johnny's memos in the official demo seed, checked 2026-09-28:
- * https://github.com/usememos/memos/blob/main/store/seed/sqlite/01__dump.sql
+ * inline and no title field (a Markdown heading is optional). The wording follows the sample memos
+ * on the official demo's Explore feed (https://demo.usememos.com/explore, checked 2026-12-26),
+ * retold as a single private timeline. Two short memos lead so several memos show before scrolling.
  * Dates are relative to the viewer's local day in this personal example timeline.
  */
 export interface HomeMemo {
@@ -38,71 +38,76 @@ export function memoTags(memo: Pick<HomeMemo, "text">) {
 
 export const HOME_MEMOS: HomeMemo[] = [
   {
+    id: "quote",
+    kind: "note",
+    daysAgo: 0,
+    quote: "“We tell ourselves stories in order to live.” — Joan Didion",
+    text: "Been thinking about this all morning. #books",
+  },
+  {
+    id: "noodles",
+    kind: "note",
+    daysAgo: 0,
+    text: "Miso noodles for one, the late-night version. #cooking",
+    tasks: [
+      { text: "Vegetable stock, 500 ml", done: true },
+      { text: "Miso paste", done: true },
+      { text: "Noodles", done: false },
+      { text: "Eggs", done: false },
+      { text: "Spring onions", done: false },
+    ],
+  },
+  {
     id: "weekly",
     kind: "note",
-    daysAgo: 0,
-    heading: "🗓️ Week 28 review",
-    lines: [
-      { label: "Shipped:", text: "v0.2 of the side project finally went out." },
-      { label: "Learned:", text: "the single-file branch diff trick. Saves me daily." },
-    ],
-    text: "Linked the memos below so future me can retrace the week. #weekly",
-    referencing: [
-      { id: "reading", label: "📖 Reading: Deep Work" },
-      { id: "git", label: "TIL: diff a single file between branches" },
-    ],
-    reactions: [
-      { emoji: "👏", count: 1 },
-      { emoji: "💡", count: 1 },
-    ],
-  },
-  {
-    id: "gift",
-    kind: "note",
-    daysAgo: 0,
-    text: "Mia’s birthday: the pottery class downtown, not another gadget. #family",
-  },
-  {
-    id: "errands",
-    kind: "note",
-    daysAgo: 0,
-    text: "Before Friday #errands",
-    tasks: [
-      { text: "Renew passport photos", done: true },
-      { text: "Book the train to Lyon", done: false },
-      { text: "Return the library books", done: false },
-    ],
-  },
-  {
-    id: "reading",
-    kind: "note",
     daysAgo: 1,
-    heading: "📖 Reading: Deep Work",
-    quote: "“Human beings, it seems, are at their best when immersed deeply in something challenging.”",
-    text: "Experiment for two weeks: no Slack or email before 11am. #reading/books",
-    location: "Sightglass Coffee, San Francisco",
+    heading: "This week",
+    lines: [
+      { label: "Shipped:", text: "the sync rewrite. The startup delay is finally gone." },
+      { label: "Next week:", text: "a first version of the digest script. A text file is enough for now." },
+    ],
+    text: "The branch diff command is in the linked memo below. I have already needed it twice. #weekly",
+    referencing: [
+      { id: "sync", label: "The sync rewrite is out" },
+      { id: "git", label: "Compare one file across branches" },
+    ],
+    reactions: [{ emoji: "✅", count: 1 }],
+  },
+  {
+    id: "sync",
+    kind: "note",
+    daysAgo: 2,
+    text: "The sync rewrite is out. It now loads the local cache before checking the server, so I can start reading straight away. #dev/til",
+    reactions: [{ emoji: "🚀", count: 1 }],
+  },
+  {
+    id: "hike",
+    kind: "note",
+    daysAgo: 2,
+    text: "Point Reyes, from memory. The sky was still pink when we reached the car. Next time: bring a warmer layer and stay another half hour. #travel/hikes",
+    location: "Point Reyes, California",
+  },
+  {
+    id: "git",
+    kind: "note",
+    daysAgo: 3,
+    text: "Compare one file across branches without switching branches. #dev/til #dev/git",
+    code: "git diff main..feature -- path/to/file.go",
+    reactions: [{ emoji: "💡", count: 1 }],
   },
   {
     id: "sponsors",
     kind: "sponsors",
-    daysAgo: 2,
+    daysAgo: 3,
     text: "Memos stays open source with help from these sponsors.",
   },
   {
     id: "bookmark",
     kind: "note",
-    daysAgo: 3,
-    text: "Weekend read, bookmarking before I lose it. #reading/web",
+    daysAgo: 4,
+    text: "Saved for the weekend: SQLite’s filesystem comparison. #dev/reading",
     link: { label: "SQLite: 35% faster than the filesystem", href: "https://sqlite.org/fasterthanfs.html" },
     reactions: [{ emoji: "👀", count: 1 }],
-  },
-  {
-    id: "git",
-    kind: "note",
-    daysAgo: 4,
-    text: "TIL you can diff a single file between branches, no checkout needed. #dev/til",
-    code: "git diff main..feature -- path/to/file.go",
-    reactions: [{ emoji: "💡", count: 1 }],
   },
 ];
 

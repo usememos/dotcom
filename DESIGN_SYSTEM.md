@@ -396,16 +396,19 @@ before implementation.
 
 | Role | Canonical treatment |
 | --- | --- |
-| Brand hero | `font-serif text-[clamp(2.25rem,10.5vw,3.25rem)] leading-[0.96] font-semibold tracking-[-0.04em] sm:text-6xl lg:text-[3.25rem]` |
+| Brand hero | `font-serif text-[clamp(1.5rem,8vw,4.5rem)] leading-none font-semibold tracking-[-0.04em]` |
 | Campaign hero | `font-serif text-5xl leading-[0.98] font-semibold tracking-[-0.035em] sm:text-6xl lg:text-7xl` |
 | Standard marketing H1 | `font-serif text-5xl leading-[1.04] font-semibold tracking-[-0.035em] sm:text-6xl lg:text-7xl` |
 | Section thesis | `font-serif text-[2.5rem] leading-[1.03] font-semibold tracking-[-0.035em] sm:text-5xl lg:text-[3.35rem]` |
 | Compact section title | `font-serif text-3xl font-semibold tracking-tight sm:text-4xl` |
 | Editorial index H1 | `font-serif text-4xl font-semibold sm:text-6xl` |
 
-The brand hero uses the canonical Headline at the display scale above.
-Let it wrap naturally within the hero column, with balanced line breaks; do not
-retain forced lines from a retired tagline.
+The brand hero uses the canonical Headline at the display scale above. Below
+900 CSS pixels the size follows the viewport (`8vw`) so the Headline sets on two
+balanced lines from 320 CSS pixels up; a larger size forces a short middle line.
+From there it holds at 72px: the Homepage hero does not grow further. Let it
+wrap naturally within the hero column, with balanced line breaks; do not retain
+forced lines from a retired tagline.
 
 Display headings MUST use `text-balance`, but balance is not a substitute for a
 correct content column. A page H1 MUST use the available hero column by default;
@@ -549,8 +552,8 @@ section with documentation and demo links, without a second composer or slogan.
 
 The public site header has two utility links on desktop and inside the mobile
 menu. Show the GitHub icon and label without a star count, followed by
-Installation. Keep Demo in the homepage hero and footer so the header stays
-focused on navigation. Both header links use the same quiet treatment with
+Installation. Keep Demo in the footer so the header stays focused on
+navigation. Both header links use the same quiet treatment with
 32px height, 14px semibold text, 14px icons, consistent spacing, and visible
 keyboard focus. Do not use a pill, border, or filled button for either link.
 Mobile links may wrap when space is limited. Use the collapsed navigation
@@ -668,6 +671,10 @@ Motion MUST explain arrival, focus, or interaction.
 
 - A page MAY use one orchestrated entrance for its hero copy and primary proof.
 - Entrance motion SHOULD finish within 800ms and use an ease-out curve.
+- The Homepage hero's entrance plays once per browser session. An inline
+  script in the root layout reads the `sessionStorage` flag before first paint
+  (`src/shared/lib/hero-intro.ts`); a check after hydration would let the
+  entrance start and then cut it off.
 - Repeated ambient motion MUST be subtle, sparse, and tied to an artifact, such
   as a caret, selection, or save action.
 - Do not add scroll-jacking, parallax, cursor followers, auto-rotating carousels,
@@ -800,13 +807,32 @@ A durable user-requested exception MUST be recorded in this document with its
 route, scope, reason, and affected rule. Registered page signatures are part of
 the system and are not exceptions.
 
-- The Homepage hero pairs the canonical Headline and Description from
-  `branding.ts`. Preserve their wording and allow natural, balanced heading
-  wrapping at narrow widths and larger text settings.
-  Emphasize `everyday thoughts.` with the inline `HeroAccent` brand-blue
-  treatment; allow the phrase to wrap naturally with the rest of the headline.
-  Keep its canvas plain in both themes; ambient dot grids and colored glows do
-  not explain the product and MUST NOT be added as background decoration.
+- At the user's request (2026-12-26), the Homepage hero is a centered
+  composition that matches the centered chapters below it: a row of labels, the
+  canonical Headline, and the product reconstruction centered below. Scope:
+  `/`, `hero-section.tsx`, and the `.heroPicture` rule in
+  `home-hero.module.css`. This is a scoped exception to section 8.1 (a split
+  hero when a product artifact exists), section 12 (pill shapes), and upstream
+  `BRAND.md`'s pairing of the Headline with the Description in website heroes.
+  Other pages keep those rules.
+  - Labels: `Open source` and `Self-hosted` are plain facts in neutral pills.
+    The release is the one tinted, linked label; it reads its version from
+    `LATEST_SUPPORTED_VERSION`, so it follows version rotation instead of a
+    hand-typed value. Do not add further labels, counts, or badges.
+  - Headline: the canonical wording from `branding.ts` in the Brand hero role
+    (section 10.1). Emphasize `everyday thoughts.` with the inline `HeroAccent`
+    brand-blue treatment and let the phrase wrap naturally with the rest of
+    the headline. It MUST stay on two balanced lines from 320 CSS pixels up.
+  - The hero does not show the Description. It stays in page metadata and the
+    other surfaces `BRAND.md` lists; the reconstruction and the chapters below
+    carry the detail.
+  - The hero has no action. Installation is reached from the header's
+    `Installation` link and the ownership chapter; Demo lives in the footer.
+    Do not add a button under the headline.
+  - Gaps are graded by relationship: the labels sit close to the headline and
+    the larger gap precedes the reconstruction.
+  - Keep its canvas plain in both themes; ambient dot grids and colored glows
+    do not explain the product and MUST NOT be added as background decoration.
 
 - The Homepage ends with its FAQ, followed directly by the shared site footer.
   Do not append `StartSection` or a separate reference-links section on `/`;
@@ -844,11 +870,38 @@ the system and are not exceptions.
   dynamic local calendar, and scrollable timeline. Omit the sidebar's account
   footer (avatar, user name, and account menu). Use up/down chevrons for the
   switcher beside the lockup; keep the down chevron for the active Timeline
-  scope, with the Library icon. Views has one ellipsis action and an Unfinished
-  tasks row with the ListTodo icon; Tags has no heading action. Use the official
+  scope, with the Library icon. At the user's request (2026-12-26) the sidebar
+  follows the live product on `demo.usememos.com`: Calendar and Map icons
+  beside the Timeline scope with Search at the far edge, sentence-case section
+  headings with their menu, and every tag listed with a nested tag's parent
+  set quieter than its own name. The list fades out at the sidebar's bottom
+  edge rather than being cut to a fixed count. Views has an Unfinished tasks
+  row with the ListTodo icon. Nothing in the sidebar is clickable: it stays
+  `aria-hidden` and contains no links, buttons, or focus stops. Use the official
   opaque sidebar text/icon colors in both themes, without opacity reductions
-  on weekdays, tag names, or counts. Retain the compose and attachment controls
-  shown in the product reference. Inside this reconstruction, section
+  on weekdays, tag names, or counts. At the user's request (2026-12-26) the
+  Hero keeps the product's complete framework but omits the compose button
+  and per-memo menus. The editor keeps its add control, the
+  one action a first-time visitor needs to see. `MemoCard` keeps its menu on
+  other surfaces through its `menu` prop. The reconstruction is
+  drawn at a compact scale (11px memo text). The Hero scales it by 14/11 with
+  CSS `zoom` at every width, so memo text reads at the site's 14px and the
+  smallest timeline text is 12px (9.5 design pixels). Do not scale it further:
+  at 1.5 it read as a zoomed screenshot. Phones use a shorter window (`23rem`)
+  so the scaled timeline does not fill the screen. The timeline is real
+  content, so its text meets WCAG AA: dates, completed tasks, reference links
+  and their labels are at least 4.5:1 on a memo, and reaction counts at least
+  4.5:1 on their pill. Where that conflicts with the official preview's
+  lighter greys, contrast wins; the `aria-hidden` sidebar and editor keep the
+  official colors. On touch screens (`pointer: coarse`) every link in the
+  timeline is 44px tall (35 design pixels). Sponsor logos carry their files'
+  pixel dimensions so the memo does not shift as they load. Use `zoom`, not a transform, because it scales layout and keeps
+  the container query and scroll region correct; keep the gap and the width
+  cap outside the scaled element. The editor and memo list keep the product's
+  proportion: the product caps that column at 672px with 16px memo text
+  (42em), which is 462 design pixels here. The window is centered and capped
+  at `60rem`, about what the product shows in a 1100px-wide browser. Inside this
+  reconstruction, section
   12's website radius roles give way to compact product controls and
   8px memo/editor surfaces. Scope these styles to the Hero; the surrounding
   website and other reconstructions retain their existing treatments. Sync the

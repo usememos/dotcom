@@ -35,7 +35,8 @@ export function MemoHeroContent({ children }: { children: ReactNode }) {
       onScrollEnd={handleScrollEnd}
     >
       <div className="px-3 py-3 sm:px-4 sm:py-3.5">
-        <div className="mx-auto w-full max-w-[512px]">{children}</div>
+        {/* The product caps this column at 672px with 16px memo text: 42em, which is 462px at the mock's 11px. */}
+        <div className="mx-auto w-full max-w-[462px]">{children}</div>
       </div>
     </section>
   );

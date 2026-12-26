@@ -36,7 +36,7 @@ export function ReactionPills({ reactions, className = "" }: { reactions: { emoj
           className={`${styles.reactionPill} inline-flex h-[1.6em] items-center gap-1 rounded-full bg-[color-mix(in_oklab,var(--mock-selected)_70%,transparent)] px-[0.6em] text-[var(--mock-muted)]`}
         >
           <span className="leading-none">{reaction.emoji}</span>
-          <span className="text-[0.85em] tabular-nums opacity-70">{reaction.count}</span>
+          <span className={`${styles.reactionCount} text-[0.85em] tabular-nums opacity-70`}>{reaction.count}</span>
         </span>
       ))}
     </div>
@@ -88,6 +88,8 @@ interface MemoCardProps {
   match?: string;
   /** Shows only the opening lines and a one-line summary of what else the memo holds. */
   compact?: boolean;
+  /** The per-memo action menu. The homepage hero omits it along with the product's other small controls. */
+  menu?: boolean;
   children?: ReactNode;
 }
 
@@ -105,13 +107,13 @@ function CompactSummary({ memo }: { memo: HomeMemo }) {
   return <p className="mt-1 truncate text-[9px] text-[var(--mock-muted)]">{items.join(" · ")}</p>;
 }
 
-export function MemoCard({ memo, anchored = false, match, compact = false, children }: MemoCardProps) {
+export function MemoCard({ memo, anchored = false, match, compact = false, menu = true, children }: MemoCardProps) {
   const labelId = anchored ? `home-memo-${memo.id}-label` : undefined;
   return (
     <article id={anchored ? `home-memo-${memo.id}` : undefined} aria-labelledby={labelId} className={styles.memoSurface}>
-      <div className="flex items-center justify-between text-[9px] text-[var(--mock-muted)]">
+      <div className="flex items-center justify-between text-[9.5px] text-[var(--mock-muted)]">
         <span>{relativeDay(memo.daysAgo)}</span>
-        <MoreVerticalIcon aria-hidden="true" className="size-3" />
+        {menu ? <MoreVerticalIcon aria-hidden="true" className="size-3" /> : null}
       </div>
       <div id={labelId} className="mt-1 space-y-1 text-[11px] leading-[18px] text-[var(--mock-ink)]">
         {memo.heading ? <p className="text-[12.5px] leading-5 font-semibold">{memo.heading}</p> : null}
@@ -151,7 +153,7 @@ export function MemoCard({ memo, anchored = false, match, compact = false, child
         </ul>
       ) : null}
       {!compact && memo.code ? (
-        <pre className="mt-1.5 rounded-[6px] border border-[var(--mock-border)] bg-[var(--mock-canvas)] px-2 py-1 font-mono text-[9px] leading-4 whitespace-pre-wrap break-all">
+        <pre className="mt-1.5 rounded-[6px] border border-[var(--mock-border)] bg-[var(--mock-canvas)] px-2 py-1 font-mono text-[9.5px] leading-4 whitespace-pre-wrap break-all">
           <code translate="no">{memo.code}</code>
         </pre>
       ) : null}
@@ -185,7 +187,7 @@ export function MemoCard({ memo, anchored = false, match, compact = false, child
         </ul>
       ) : null}
       {!compact && memo.location ? (
-        <p className="mt-1.5 flex items-center gap-1 text-[9px] text-[var(--mock-muted)]">
+        <p className="mt-1.5 flex items-center gap-1 text-[9.5px] text-[var(--mock-muted)]">
           <MapPinIcon aria-hidden="true" className="size-2.5" />
           {memo.location}
         </p>

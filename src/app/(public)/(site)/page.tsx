@@ -58,9 +58,6 @@ export default function HomePage() {
             <HeroAccent>{BRAND_HEADLINE.slice(headlineAccentStart)}</HeroAccent>
           </>
         }
-        subtitle={BRAND_DESCRIPTION}
-        primaryCta={{ text: "Installation", href: "/docs/getting-started" }}
-        secondaryCta={{ text: "Demo", href: "https://demo.usememos.com/", external: true }}
       />
       <HomeWriteSection />
       <HomeFindSection />

@@ -3,6 +3,9 @@ export interface Sponsor {
   url: string;
   logo: string;
   logoDark?: string;
+  /** The logo file's pixel size, so its box can be reserved before it loads. */
+  logoWidth?: number;
+  logoHeight?: number;
   description?: string;
 }
 
@@ -13,6 +16,8 @@ export const FEATURED_SPONSORS: Sponsor[] = [
     url: "https://coderabbit.link/usememos",
     logo: "https://raw.githubusercontent.com/usememos/.github/refs/heads/main/assets/sponsors/coderabbit/orange-typemark.svg",
     logoDark: "https://raw.githubusercontent.com/usememos/.github/refs/heads/main/assets/sponsors/coderabbit/white-typemark.svg",
+    logoWidth: 2152,
+    logoHeight: 314,
     description: "Cut code review time & bugs in half, instantly.",
   },
   {
@@ -20,6 +25,8 @@ export const FEATURED_SPONSORS: Sponsor[] = [
     url: "https://www.testmuai.com/?utm_medium=sponsor&utm_source=memos",
     logo: "https://raw.githubusercontent.com/usememos/.github/refs/heads/main/assets/sponsors/testmuai/black.png",
     logoDark: "https://raw.githubusercontent.com/usememos/.github/refs/heads/main/assets/sponsors/testmuai/white.png",
+    logoWidth: 513,
+    logoHeight: 80,
     description: "The world’s first full-stack Agentic AI Quality Engineering platform.",
   },
 ];

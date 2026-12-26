@@ -50,9 +50,10 @@
   --mock-checkbox: #9c9e9f;
   --mock-checkbox-done: #a2a3a4;
   --mock-check: #fff;
-  --mock-completed: #909192;
-  --mock-reference: #85888d;
-  --mock-reference-label: #a3a5a9;
+  --mock-completed: #727374;
+  --mock-reference: #6b6e73;
+  --mock-reference-label: #717378;
+  --mock-reaction-ink: #65645f;
   --mock-lockup: #17201c;
   --mock-switcher: #858782;
   --mock-nav-icon: #7f817e;
@@ -64,7 +65,7 @@
   --mock-tag-row-ink: #565954;
   --mock-tag-row-icon: #8f938c;
   --mock-tag-count: #91958d;
-  animation: mock-in 800ms 120ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: mock-in 680ms 120ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 [class~="dark"] .mock {
@@ -91,6 +92,7 @@
   --mock-completed: #a3a9b0;
   --mock-reference: #a3acb7;
   --mock-reference-label: #a1aab4;
+  --mock-reaction-ink: #a2a5a9;
   --mock-lockup: #dbe5de;
   --mock-switcher: #a0a8a8;
   --mock-nav-icon: #a2a9ac;
@@ -226,6 +228,7 @@
 
 .mock .memoReference {
   color: var(--mock-reference);
+  font-size: 9.5px;
 }
 
 .mock .referenceLabel {
@@ -239,6 +242,22 @@
 
 .mock .reactionPill {
   background: var(--mock-selected);
+  color: var(--mock-reaction-ink);
+}
+
+.mock .reactionCount {
+  font-size: 0.95em;
+  opacity: 1;
+}
+
+/* 35px at the Hero's 14/11 scale is a 44px touch target. */
+@media (pointer: coarse) {
+  .mock a.memoLink,
+  .mock a.memoReference {
+    display: inline-flex;
+    min-height: 35px;
+    align-items: center;
+  }
 }
 
 .taskCheckbox {
@@ -280,6 +299,22 @@
   border-radius: 6px;
   background: var(--mock-canvas);
   box-shadow: 0 1px 2px #0000000d;
+}
+
+/*
+ * The reconstruction is drawn at a compact scale (11px memo text). The hero scales it by 14/11 so
+ * memo text reads at the site's 14px and its smallest text stays at 12px. `zoom` scales layout as
+ * well as paint, so the container query, text wrapping, and scroll region stay correct, which a
+ * transform would not do. Browsers without `zoom` show the compact scale.
+ */
+.heroPicture {
+  zoom: 1.2727;
+}
+
+/* A visitor who has already seen the entrance this session gets the settled hero straight away. */
+[data-hero-intro="seen"] .copy,
+[data-hero-intro="seen"] .mock {
+  animation: none;
 }
 
 @keyframes copy-in {

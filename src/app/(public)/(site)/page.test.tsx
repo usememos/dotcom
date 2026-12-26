@@ -4,10 +4,9 @@ import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/features/marketing/components/hero-section", () => ({
-  HeroSection: ({ title, subtitle }: { title: ReactNode; subtitle: string }) => (
+  HeroSection: ({ title }: { title: ReactNode }) => (
     <section data-testid="hero-section">
       <h1>{title}</h1>
-      <p>{subtitle}</p>
     </section>
   ),
 }));
@@ -33,12 +32,13 @@ import { DEFAULT_OG_IMAGE } from "@/shared/lib/seo";
 import HomePage, { metadata } from "./page";
 
 describe("HomePage", () => {
-  it("pairs the canonical headline and description in the hero", () => {
+  it("shows the canonical headline, keeping the description for metadata", () => {
     render(<HomePage />);
 
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("heading", { level: 1, name: BRAND_HEADLINE })).toBeVisible();
-    expect(screen.getByText(BRAND_DESCRIPTION)).toBeVisible();
+    expect(screen.queryByText(BRAND_DESCRIPTION)).toBeNull();
+    expect(metadata.description).toBe(BRAND_DESCRIPTION);
   });
 
   it("uses the search title for the page title and the headline for social titles", () => {

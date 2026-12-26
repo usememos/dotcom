@@ -21,7 +21,7 @@ const FALLBACK_STYLES = {
   compact:
     "group/fallback flex w-full items-center gap-2 text-xs text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100",
   sponsor: "group/fallback flex w-full items-center gap-3 text-left",
-  memo: "inline-flex w-fit items-center gap-1 text-[10px] leading-4 text-[var(--mock-accent)] underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mock-accent)]",
+  memo: "inline-flex w-fit items-center gap-1 text-[10px] leading-4 text-[var(--mock-accent)] underline pointer-coarse:min-h-[35px] underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mock-accent)]",
 } as const;
 
 interface CarbonAd {
@@ -109,14 +109,15 @@ function CarbonAdContent({ ad, variant }: { ad: CarbonAd; variant: keyof typeof 
       ref={contentRef}
       className={
         variant === "memo"
-          ? `grid w-full grid-rows-[auto_1fr] items-start gap-x-3 gap-y-1 ${ad.imageSrc ? "grid-cols-[130px_minmax(0,1fr)]" : "grid-cols-1"}`
+          ? // Beside the image only when the memo is wide enough to leave the copy a readable column.
+            `grid w-full grid-cols-1 items-start gap-x-3 gap-y-1 ${ad.imageSrc ? "@sm:grid-cols-[130px_minmax(0,1fr)] @sm:grid-rows-[auto_1fr]" : ""}`
           : "flex w-full flex-1 flex-col gap-1.5"
       }
       data-carbon-ad=""
     >
       <div className={variant === "memo" ? "contents" : "flex flex-1 items-start gap-3"}>
         {ad.imageSrc && (
-          <a href={ad.href} target="_blank" rel="noopener sponsored" className={variant === "memo" ? "row-span-2" : "shrink-0"}>
+          <a href={ad.href} target="_blank" rel="noopener sponsored" className={variant === "memo" ? "@sm:row-span-2" : "shrink-0"}>
             <img src={ad.imageSrc} alt="" width={130} height={100} className="h-auto w-[130px] rounded-md" />
           </a>
         )}
@@ -139,7 +140,7 @@ function CarbonAdContent({ ad, variant }: { ad: CarbonAd; variant: keyof typeof 
         rel="noopener sponsored"
         className={
           variant === "memo"
-            ? `${ad.imageSrc ? "col-start-2" : ""} self-start justify-self-start text-[9px] leading-4 text-[var(--mock-muted)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mock-accent)]`
+            ? `${ad.imageSrc ? "@sm:col-start-2" : ""} self-start justify-self-start text-[9.5px] leading-4 text-[var(--mock-muted)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mock-accent)]`
             : "self-end text-[0.6875rem] text-zinc-400 uppercase tracking-wide transition-colors hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300"
         }
       >
