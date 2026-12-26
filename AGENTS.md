@@ -55,6 +55,7 @@ Use `pnpm` for all package scripts, with the version declared in `package.json`.
 | Smoke test | `SMOKE_BASE_URL=http://localhost:8788 pnpm run smoke` | Run against `pnpm run preview` |
 | Metadata audit | `pnpm run metadata:audit` | Checks metadata title rules |
 | Open Graph audit | `pnpm run og:audit` | Audits OG output |
+| Regenerate OG artwork | `pnpm run og:artwork` | Redraws the social preview artwork PNGs from their seeds; commit the output |
 
 For day-to-day work, use `pnpm dev`. Before deployment-sensitive changes, prefer `pnpm run preview` because it runs the built app in the Cloudflare Workers runtime instead of the local Node.js server.
 

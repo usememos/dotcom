@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { GET as getDefaultImage } from "@/app/og/home/image.png/route";
@@ -12,9 +12,13 @@ import {
 } from "@/features/editorial/lib/social-preview";
 import { BRAND_DESCRIPTION, BRAND_HEADLINE } from "@/shared/lib/branding";
 import { buildContentMetadata } from "./social-preview";
+import { pickSocialPreviewArtwork, socialPreviewArtworks } from "./social-preview-artwork";
 import { createSocialPreviewImage, SocialPreviewImage } from "./social-preview-image";
 
 const description = BRAND_DESCRIPTION;
+const artworkDir = "src/shared/content/social-preview-artwork";
+const panel = { src: "panel.png", layout: "panel" } as const;
+const band = { src: "band.png", layout: "band" } as const;
 
 describe("social preview artwork", () => {
   it("keeps the default image's public cache policy", async () => {
@@ -23,38 +27,71 @@ describe("social preview artwork", () => {
     await response.arrayBuffer();
   });
 
-  it("keeps the approved illustration local, compact, and independent of the background", async () => {
-    const png = await readFile("src/shared/content/social-preview-timeline.png");
-    expect(png.byteLength).toBeLessThan(100_000);
-    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
-    expect(png[25]).toBe(6); // RGBA: backgrounds belong to the renderer.
+  it("keeps the artwork series local, compact, and independent of the paper", async () => {
+    const files = (await readdir(artworkDir)).filter((file) => file.endsWith(".png")).sort();
+    expect(files).toEqual(socialPreviewArtworks.map((artwork) => `${artwork.id}.png`).sort());
+    for (const file of files) {
+      const png = await readFile(`${artworkDir}/${file}`);
+      expect(png.byteLength).toBeLessThan(160_000);
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+      expect(png[25]).toBe(3); // Indexed color keeps generated cards under the size budget.
+      expect(png.includes("tRNS")).toBe(true); // Transparent: the paper belongs to the renderer.
+    }
   });
 
-  it("uses the official outlined lockup and selected two-blue palette", () => {
+  it("names each artwork after the layout it uses", () => {
+    for (const artwork of socialPreviewArtworks) {
+      expect(artwork.id.startsWith(`${artwork.layout}-`)).toBe(true);
+    }
+    expect(new Set(socialPreviewArtworks.map((artwork) => artwork.layout))).toEqual(new Set(["panel", "band"]));
+  });
+
+  it("gives a page the same artwork on every build and spreads pages across the series", () => {
+    const urls = Array.from({ length: 200 }, (_, index) => `https://usememos.com/changelog/0-${index}-0`);
+    const picked = urls.map((url) => pickSocialPreviewArtwork(url).id);
+    expect(picked).toEqual(urls.map((url) => pickSocialPreviewArtwork(url).id));
+    expect(new Set(picked).size).toBe(socialPreviewArtworks.length);
+  });
+
+  it("uses the official outlined lockup on the paper palette", () => {
     const html = renderToStaticMarkup(
-      <SocialPreviewImage preview={{ title: BRAND_HEADLINE, description, section: "Blog" }} artwork="timeline.png" />,
+      <SocialPreviewImage preview={{ title: BRAND_HEADLINE, description, section: "Blog" }} artwork={panel} />,
     );
     expect(html).not.toContain(">Memos</span>");
     expect(html).toContain("font-family:Liberation Serif");
     expect(html.match(/font-weight:400/g)).toHaveLength(1);
     expect(html).toContain("font-size:76px");
-    expect(html).toContain("background:#c0d9e3");
-    expect(html).toContain("background:#79a9c8");
+    expect(html).toContain("background:#f3ecde");
     expect(html).toContain("color:#25363e");
+    expect(html).not.toMatch(/#c0d9e3|#79a9c8/);
     expect(html).toContain('viewBox="0 0 625.4569 190.0000"');
+    expect(html).toContain('height="64"');
     expect(html.match(/<img /g)).toHaveLength(1);
     expect(html.match(/<svg /g)).toHaveLength(1);
-    expect(html).not.toMatch(/badge|Blog|text-shadow/);
+    expect(html).not.toMatch(/badge|Blog|text-shadow|gradient/);
+  });
+
+  it("places the lockup and text as each layout requires", () => {
+    const preview = { title: BRAND_HEADLINE, description };
+    const panelHtml = renderToStaticMarkup(<SocialPreviewImage preview={preview} artwork={panel} />);
+    expect(panelHtml).toContain("left:62px;top:508px");
+    expect(panelHtml).toContain("top:50px;left:72px;width:650px;height:450px");
+    expect(panelHtml).toContain("flex-grow:45");
+    expect(panelHtml).toContain("flex-grow:55");
+    const bandHtml = renderToStaticMarkup(<SocialPreviewImage preview={preview} artwork={band} />);
+    expect(bandHtml).toContain("left:62px;top:46px");
+    expect(bandHtml).toContain("top:152px;left:72px;width:650px;height:358px");
+    expect(bandHtml).not.toContain("flex-grow");
   });
 
   it("bounds long copy and escapes content", () => {
     const html = renderToStaticMarkup(
-      <SocialPreviewImage preview={{ title: "<script> ".repeat(30), description: "Description ".repeat(50) }} artwork="timeline.png" />,
+      <SocialPreviewImage preview={{ title: "<script> ".repeat(30), description: "Description ".repeat(50) }} artwork={band} />,
     );
     expect(html).not.toContain("<script>");
     expect(html).toContain("&lt;script&gt;");
     expect(html).toContain("…");
-    expect(html).toContain("height:340px");
+    expect(html).toContain("overflow:hidden");
     expect(html).toContain("word-break:break-word");
     expect(html).toContain("text-wrap:balance");
     expect(html).not.toContain("line-clamp");
@@ -68,7 +105,7 @@ describe("social preview artwork", () => {
       slugs: [],
       data: { title: "Documentation", description: fullDescription },
     });
-    const html = renderToStaticMarkup(<SocialPreviewImage preview={preview} artwork="timeline.png" />);
+    const html = renderToStaticMarkup(<SocialPreviewImage preview={preview} artwork={panel} />);
     expect(html).toContain("Documentation");
     expect(html).not.toContain("Install and configure Memos.");
     expect(html).not.toContain(fullDescription);
@@ -87,10 +124,12 @@ describe("social preview artwork", () => {
       slugs: ["example"],
       data: { title: "Release v0.31.0", description, image_description: imageDescription },
     });
-    const html = renderToStaticMarkup(<SocialPreviewImage preview={preview} artwork="timeline.png" />);
+    const html = renderToStaticMarkup(<SocialPreviewImage preview={preview} artwork={panel} />);
     expect(html).toContain(imageDescription);
     expect(html).not.toContain(description);
     expect(html).toContain("font-size:76px");
+    expect(html).toContain("font-size:34px");
+    expect(html).toContain("color:#52636b");
     const metadata = buildContentMetadata(preview);
     expect(metadata.openGraph?.description).toBe(description);
     expect(metadata.twitter?.description).toBe(description);
@@ -104,10 +143,10 @@ describe("social preview artwork", () => {
       getChangelogSocialPreview({ url: "/changelog/0-1-0", slugs: ["0-1-0"], data: { title: "Release v0.1.0" } }),
     ];
     for (const preview of previews) {
-      const html = renderToStaticMarkup(<SocialPreviewImage preview={preview} artwork="timeline.png" />);
+      const html = renderToStaticMarkup(<SocialPreviewImage preview={preview} artwork={panel} />);
       expect(preview.imageDescription).toBeUndefined();
       expect(html).not.toContain(preview.description);
-      expect(html).not.toContain("font-size:36px");
+      expect(html).not.toContain("font-size:34px");
     }
   });
 
@@ -124,32 +163,34 @@ describe("social preview artwork", () => {
   it("escapes authored summaries and ignores whitespace-only copy", () => {
     const preview = { title: "Example", description, section: "Blog" as const };
     const html = renderToStaticMarkup(
-      <SocialPreviewImage preview={{ ...preview, imageDescription: "<script>alert(1)</script>" }} artwork="timeline.png" />,
+      <SocialPreviewImage preview={{ ...preview, imageDescription: "<script>alert(1)</script>" }} artwork={panel} />,
     );
     expect(html).not.toContain("<script>");
     expect(html).toContain("&lt;script&gt;");
-    const emptyHtml = renderToStaticMarkup(<SocialPreviewImage preview={{ ...preview, imageDescription: "  " }} artwork="timeline.png" />);
-    expect(emptyHtml).not.toContain("font-size:36px");
+    const emptyHtml = renderToStaticMarkup(<SocialPreviewImage preview={{ ...preview, imageDescription: "  " }} artwork={panel} />);
+    expect(emptyHtml).not.toContain("font-size:34px");
   });
 
-  it.each([
+  const titles = [
     "Blog",
     "Memos 0.31.0",
     "Choosing a Storage for Your Resource: Database, S3 or Local Storage?",
     "Deployment-managed configuration for your self-hosted Memos instance and connected applications",
     "A".repeat(120),
-  ])("renders a compact 1200 × 630 PNG for %s", async (title) => {
-    const response = await createSocialPreviewImage({
-      title,
-      description,
-      section: "Blog",
-      imageDescription: "How storage choices affect performance and backups.",
-    });
-    expect(response.headers.get("content-type")).toBe("image/png");
-    const png = Buffer.from(await response.arrayBuffer());
-    expect(png.subarray(1, 4).toString()).toBe("PNG");
-    expect(png.readUInt32BE(16)).toBe(1200);
-    expect(png.readUInt32BE(20)).toBe(630);
-    expect(png.byteLength).toBeLessThan(300_000);
-  });
+  ];
+  it.each(socialPreviewArtworks.flatMap((artwork) => titles.map((title) => [artwork.id, title, artwork] as const)))(
+    "renders a compact 1200 × 630 PNG on %s for %s",
+    async (_id, title, artwork) => {
+      const response = await createSocialPreviewImage(
+        { title, description, section: "Blog", imageDescription: "How storage choices affect performance and backups." },
+        artwork,
+      );
+      expect(response.headers.get("content-type")).toBe("image/png");
+      const png = Buffer.from(await response.arrayBuffer());
+      expect(png.subarray(1, 4).toString()).toBe("PNG");
+      expect(png.readUInt32BE(16)).toBe(1200);
+      expect(png.readUInt32BE(20)).toBe(630);
+      expect(png.byteLength).toBeLessThan(300_000);
+    },
+  );
 });
